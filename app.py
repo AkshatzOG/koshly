@@ -13,6 +13,8 @@ def analytics(): return render_template('analytics.html', page='analytics')
 def budgets(): return render_template('budgets.html', page='budgets')
 @app.route('/insights')
 def insights(): return render_template('insights.html', page='insights')
+@app.route('/goals')
+def goals(): return render_template('goals.html', page='goals')
 @app.route('/settings')
 def settings(): return render_template('settings.html', page='settings')
 
