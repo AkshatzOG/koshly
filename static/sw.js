@@ -1,4 +1,4 @@
-const CACHE = 'koshly-v12-shell';
+const CACHE = 'koshly-v12.1-shell';
 const ASSETS = [
   '/',
   '/transactions',
@@ -18,6 +18,10 @@ const ASSETS = [
   '/assistant',
   '/arcade',
   '/settings',
+  '/privacy',
+  '/terms',
+  '/guidelines',
+  '/security',
   '/static/style.css',
   '/static/manifest.webmanifest',
   '/static/icon.svg',

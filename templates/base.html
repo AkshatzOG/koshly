@@ -87,7 +87,7 @@
         <div class="vault-dot"><i class="bi bi-lock-fill"></i></div>
         <div class="vault-copy">
           <strong>AES-256 Zero-Knowledge</strong>
-          <p>IndexedDB v6 + encrypted sync.</p>
+          <p>IndexedDB v7 + encrypted sync.</p>
         </div>
       </div>
     </aside>
@@ -121,14 +121,50 @@
 
       <main class="page">{% block content %}{% endblock %}</main>
 
-      <footer class="app-footer">
-        <div><strong>Koshly V12</strong> · Local-first money, family, news &amp; learning OS</div>
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-          <a href="/notifications">Alerts</a>
-          <a href="/news">News</a>
-          <a href="/arcade">Arcade</a>
-          <a href="/settings">Vault</a>
-          <span class="status-pill"><span class="status-dot"></span>Offline Ready</span>
+      <footer class="app-footer site-footer">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-row">
+              <span class="footer-mark"><i class="bi bi-asterisk"></i></span>
+              <strong>Koshly V12</strong>
+              <span class="tag tag-accent">MIT</span>
+            </div>
+            <p class="muted">Local-first, zero-knowledge encrypted personal money OS. Analytics, family splits, live FX/news, and financial learning without trackers or ads.</p>
+            <p class="footer-note"><i class="bi bi-info-circle"></i> Informational &amp; educational tool only — not licensed financial, tax, or investment advice.</p>
+          </div>
+          <div class="footer-col">
+            <h4>Workspace</h4>
+            <a href="/">Overview</a>
+            <a href="/transactions">Transactions</a>
+            <a href="/budgets">Budgets &amp; Goals</a>
+            <a href="/family">Family &amp; Splits</a>
+            <a href="/notifications">Notifications</a>
+          </div>
+          <div class="footer-col">
+            <h4>Trust &amp; Legal</h4>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+            <a href="/guidelines">Country Guidelines</a>
+            <a href="/security">Security &amp; Encryption</a>
+          </div>
+          <div class="footer-col">
+            <h4>Resources</h4>
+            <a href="/news">Live Finance News</a>
+            <a href="/arcade">Finance Arcade</a>
+            <a href="/settings">Vault &amp; Settings</a>
+            <a href="https://github.com/AkshatzOG/koshly" target="_blank" rel="noopener noreferrer"><i class="bi bi-github"></i> GitHub Repo</a>
+            <a href="https://github.com/AkshatzOG/koshly/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT License</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; 2026 Koshly · Open-source under MIT License</span>
+          <div class="footer-bottom-links">
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/guidelines">Compliance</a>
+            <a href="/security">Security</a>
+            <span class="status-pill"><span class="status-dot"></span>Offline Ready</span>
+          </div>
         </div>
       </footer>
     </div>

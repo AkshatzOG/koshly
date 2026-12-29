@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy — Koshly V12{% endblock %}
+{% block crumb %}Privacy Policy{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>TRANSPARENCY &amp; DATA PROTECTION</p>
+    <h1>Privacy Policy</h1>
+    <p class="muted">Last updated: December 29, 2026 · Plain-language explanation of what Koshly stores, encrypts, transmits, and never collects.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary" href="/guidelines"><i class="bi bi-globe2"></i> Country Guidelines</a>
+    <a class="btn-secondary" href="/security"><i class="bi bi-shield-lock"></i> Security Architecture</a>
+  </div>
+</section>
+
+<div class="legal-banner">
+  <i class="bi bi-shield-check"></i>
+  <div>
+    <strong>Local-First by Default.</strong>
+    <span>Koshly does <strong>not</strong> sell data, run ad trackers, collect banking passwords, or require cloud registration to use budgeting, analytics, family splits, arcade, or vault backups.</span>
+  </div>
+</div>
+
+<section class="two-column" style="margin-top:16px;">
+  <article class="panel legal-card">
+    <h2>1. Data Stored Locally on Your Device</h2>
+    <p>By default, all personal workspace data stays inside your browser's local storage (IndexedDB <code>ExpenseAnalyzerV5</code>, schema v7, and minimal <code>localStorage</code>/<code>sessionStorage</code> UI preferences):</p>
+    <ul>
+      <li>Transactions, categories, custom auto-categorization rules, budgets, and savings goals.</li>
+      <li>Manual portfolio assets/liabilities, family split ledgers, UPI IDs, and user-uploaded QR images.</li>
+      <li>Optional Credential Locker entries — <strong>AES-256-GCM encrypted</strong> in your browser before being written to IndexedDB.</li>
+      <li>Arcade progress, bookmarks, notification preferences, selected language, theme, and currency.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>2. Optional Zero-Knowledge Cloud Sync</h2>
+    <p>If you voluntarily create an account and click <strong>Encrypt &amp; Push</strong> in <a href="/settings">Vault &amp; Settings</a>:</p>
+    <ul>
+      <li>We store your email, display name, and a <code>scrypt</code> password hash (never plaintext passwords).</li>
+      <li>Your entire workspace is encrypted locally with <strong>PBKDF2-SHA256</strong> (210,000 iterations) + <strong>AES-256-GCM</strong> before upload.</li>
+      <li>Our server strictly rejects unencrypted uploads (<code>HTTP 400</code>) and holds only opaque ciphertext, salt, IV, and SHA-256 integrity hash (5 MB max).</li>
+      <li><strong>We cannot read or recover</strong> your synced vault if you forget your Vault Passphrase.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>3. External Network Requests (Opt-In / Public Data)</h2>
+    <p>Koshly makes external requests only for the specific features you open:</p>
+    <ul>
+      <li><strong>Live Exchange Rates (<code>/api/fx</code>):</strong> Fetches public rates from <code>open.er-api.com</code> (6-hour cache). Only the base currency code (e.g. <code>INR</code>) is sent — no personal or transaction data.</li>
+      <li><strong>Live Finance News (<code>/api/news</code>):</strong> Fetches public Google News Business RSS feeds for the chosen region and topic (24-hour cache).</li>
+      <li><strong>Optional AI Assistant (<code>/api/assistant</code>):</strong> By default, Koshly Assistant runs locally on your device. Only if you enable Cloud AI (or a server operator configures <code>GEMINI_API_KEY</code>) is your prompt and summarized context sent to Gemini or the opt-in Pollinations fallback.</li>
+      <li><strong>Static Assets:</strong> Icons, charts (ApexCharts), and date pickers (Flatpickr) are bundled locally — no third-party CDN tracking scripts.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>4. Cookies, Telemetry &amp; Local Logs</h2>
+    <ul>
+      <li><strong>Essential Session Cookie Only:</strong> Created solely when you sign into optional Zero-Knowledge Cloud Sync. Configured with <code>HttpOnly</code>, <code>SameSite=Lax</code>, and <code>Secure</code> when <code>FLASK_SECURE_COOKIES=1</code>.</li>
+      <li><strong>No Analytics Pixels or Ads:</strong> Koshly includes zero third-party ad networks, fingerprinting scripts, or behavioral marketing trackers.</li>
+      <li><strong>Login Protection:</strong> Temporary IP+email failed-login counters are stored solely for brute-force rate limiting (6 attempts / 5 minutes).</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>5. Your Rights &amp; How to Delete Everything</h2>
+    <ul>
+      <li><strong>Access &amp; Portability:</strong> Export all records anytime as CSV or encrypted <code>.eavault</code> JSON from <a href="/settings">Vault &amp; Settings</a>.</li>
+      <li><strong>Local Erasure:</strong> Use <em>Delete all local data</em> in Settings or clear site storage in your browser.</li>
+      <li><strong>Cloud Account Erasure:</strong> Deleting your account via <code>DELETE /api/auth/account</code> permanently removes your user record and stored encrypted blob from the server database.</li>
+      <li><strong>Correction &amp; Control:</strong> Edit or delete any transaction, goal, family split, or locker item directly inside the app.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>6. Children's Privacy &amp; Contact</h2>
+    <ul>
+      <li>Koshly's learning arcade may be used with parental guidance, but optional cloud accounts are not intended for children under the applicable minimum digital-consent age in their country (13–18 depending on jurisdiction).</li>
+      <li><strong>Self-Hosted Instances:</strong> If you run Koshly locally or deploy your own copy, <em>you</em> act as the data controller for your instance.</li>
+      <li><strong>Questions / Privacy Requests:</strong> Open an issue or contact the maintainer via <a href="https://github.com/AkshatzOG/koshly" target="_blank" rel="noopener noreferrer">github.com/AkshatzOG/koshly</a>.</li>
+    </ul>
+  </article>
+</section>
+
+<p class="legal-footnote">
+  <i class="bi bi-info-circle"></i>
+  This policy describes the open-source Koshly V12 codebase honestly as implemented. If a third party deploys a modified hosted version or commercial service, they must update this policy with their legal entity name, registered address, DPO/grievance officer email, and verified sub-processors.
+</p>
+{% endblock %}

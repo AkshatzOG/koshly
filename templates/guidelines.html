@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}Country Guidelines &amp; Global Compliance — Koshly V12{% endblock %}
+{% block crumb %}Country Guidelines{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>GLOBAL PRIVACY, SAFETY &amp; FINANCIAL RULES</p>
+    <h1>Essential Country Guidelines</h1>
+    <p class="muted">Select your country or region to review applicable data-protection laws, user rights, financial non-advisory rules, and how Koshly aligns.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary" href="/privacy"><i class="bi bi-shield-check"></i> Privacy Policy</a>
+    <a class="btn-secondary" href="/security"><i class="bi bi-shield-lock"></i> Security</a>
+  </div>
+</section>
+
+<div class="legal-banner">
+  <i class="bi bi-globe2"></i>
+  <div>
+    <strong>Summary Reference — Not Legal Advice.</strong>
+    <span>Koshly operates local-first by default to minimize cross-border compliance risk worldwide. Below are the essential privacy and finance guidelines by major jurisdiction; commercial operators must still obtain local legal review before accepting public customer funds or regulated banking feeds.</span>
+  </div>
+</div>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head" style="margin-bottom:12px;">
+    <div>
+      <h2>Filter by Country or Region</h2>
+      <p class="muted">Click any region chip or search laws (e.g. DPDP, GDPR, CCPA, LGPD, RBI, SEC).</p>
+    </div>
+    <input id="countrySearch" type="search" placeholder="Search country, law, regulator…" style="max-width:280px;">
+  </div>
+  <div class="chip-row" id="countryChips" style="margin-bottom:4px;">
+    <button type="button" class="chip active" data-region="ALL">All Regions (10)</button>
+    <button type="button" class="chip" data-region="IN">🇮🇳 India</button>
+    <button type="button" class="chip" data-region="EU">🇪🇺 EU / EEA</button>
+    <button type="button" class="chip" data-region="GB">🇬🇧 United Kingdom</button>
+    <button type="button" class="chip" data-region="US">🇺🇸 United States</button>
+    <button type="button" class="chip" data-region="CA">🇨🇦 Canada</button>
+    <button type="button" class="chip" data-region="AU">🇦🇺 Australia</button>
+    <button type="button" class="chip" data-region="SG">🇸🇬 Singapore</button>
+    <button type="button" class="chip" data-region="JP">🇯🇵 Japan</button>
+    <button type="button" class="chip" data-region="BR">🇧🇷 Brazil</button>
+    <button type="button" class="chip" data-region="AE">🇦🇪 UAE</button>
+  </div>
+</section>
+
+<section class="guidelines-grid" id="guidelinesGrid" style="margin-top:16px;">
+  <article class="panel legal-card guideline-card" data-region="IN">
+    <div class="guideline-head"><span class="guideline-flag">🇮🇳</span><div><h3>India</h3><small class="muted">INR (₹) · UPI · FY Apr–Mar</small></div><span class="tag tag-accent">DPDP Act 2023</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Digital Personal Data Protection Act, 2023 — requires clear notice, informed consent, purpose limitation, erasure on request, and a Grievance Officer contact for hosted commercial services.</li>
+      <li><strong>Financial Regulators:</strong> <strong>RBI</strong> (payments, UPI, Account Aggregator) &amp; <strong>SEBI</strong> (investment advice). Koshly is <em>not</em> an Account Aggregator, PSP, or SEBI-registered advisor.</li>
+      <li><strong>Cyber Incidents:</strong> CERT-In Directions (2022) apply to covered service providers reporting specified security incidents within 6 hours.</li>
+      <li><strong>Koshly Alignment:</strong> Local-first storage keeps data on-device; <code>upi://pay</code> opens the user's own UPI app; zero banking passwords collected.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="EU">
+    <div class="guideline-head"><span class="guideline-flag">🇪🇺</span><div><h3>European Union / EEA</h3><small class="muted">EUR (€) · SEPA · PSD2/PSD3</small></div><span class="tag tag-accent">GDPR</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> GDPR (Regulation 2016/679) &amp; ePrivacy Directive — requires lawful basis (Art. 6), data minimization, right of access/rectification/erasure/portability (Art. 15–20), and 72-hour breach reporting.</li>
+      <li><strong>Cookies:</strong> Only strictly necessary session cookies are used (no consent banner needed for local-only use; no ad/analytics cookies).</li>
+      <li><strong>Banking Access:</strong> Direct bank linking in the EU requires licensed PSD2 AISP/PISP providers — never screen-scraping credentials.</li>
+      <li><strong>Koshly Alignment:</strong> Data minimization by design, CSV/<code>.eavault</code> portability, self-service account deletion, zero third-party trackers.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="GB">
+    <div class="guideline-head"><span class="guideline-flag">🇬🇧</span><div><h3>United Kingdom</h3><small class="muted">GBP (£) · Faster Payments · Tax Apr–Apr</small></div><span class="tag tag-accent">UK GDPR &amp; DPA 2018</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> UK GDPR &amp; Data Protection Act 2018, overseen by the <strong>ICO</strong> — transparency, lawful basis, individual rights (SAR, erasure, portability).</li>
+      <li><strong>Financial Guidance:</strong> <strong>FCA</strong> regulates financial promotions and regulated investment advice. Koshly's insights and calculators are informational only.</li>
+      <li><strong>Open Banking:</strong> Any future live UK bank sync must go through FCA-authorised Open Banking TPPs.</li>
+      <li><strong>Koshly Alignment:</strong> Clear non-advisory disclaimers, local-first storage, encrypted backups, and transparent FX/news source attribution.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="US">
+    <div class="guideline-head"><span class="guideline-flag">🇺🇸</span><div><h3>United States</h3><small class="muted">USD ($) · ACH/FedNow · Calendar FY</small></div><span class="tag tag-accent">CCPA / CPRA</span></div>
+    <ul>
+      <li><strong>Privacy Laws:</strong> California CCPA/CPRA plus state privacy laws (VA, CO, CT, TX, etc.) — right to know, delete, correct, and opt out of sale/sharing (Koshly never sells or shares personal data).</li>
+      <li><strong>Financial Context:</strong> GLBA &amp; CFPB apply to financial institutions; <strong>SEC / FINRA</strong> govern investment advice. Koshly is a self-directed budgeting tool only.</li>
+      <li><strong>Children's Privacy:</strong> COPPA applies to online services collecting data from children under 13 — optional cloud accounts require age eligibility.</li>
+      <li><strong>Koshly Alignment:</strong> Zero data resale, zero ad sharing, client-side AES-256-GCM encryption, and honest offline FX behavior.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="CA">
+    <div class="guideline-head"><span class="guideline-flag">🇨🇦</span><div><h3>Canada</h3><small class="muted">CAD (C$) · Interac · Calendar FY</small></div><span class="tag tag-accent">PIPEDA</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Federal PIPEDA (plus Quebec Law 25, Alberta/BC PIPAs) — meaningful consent, limiting collection, safeguards, and access/deletion rights.</li>
+      <li><strong>Financial Oversight:</strong> FCAC &amp; provincial securities commissions oversee regulated advice and consumer financial products.</li>
+      <li><strong>Cross-Border Notice:</strong> Users opting into hosted Cloud AI or external hosting should be informed which country processes their prompt/ciphertext.</li>
+      <li><strong>Koshly Alignment:</strong> Consent-first local mode; external AI proxy is strictly opt-in; full export and deletion controls built in.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="AU">
+    <div class="guideline-head"><span class="guideline-flag">🇦🇺</span><div><h3>Australia</h3><small class="muted">AUD (A$) · PayID · FY Jul–Jun</small></div><span class="tag tag-accent">Privacy Act 1988</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Australian Privacy Principles (APPs) &amp; Notifiable Data Breaches (NDB) scheme overseen by the <strong>OAIC</strong>.</li>
+      <li><strong>Financial Advice:</strong> <strong>ASIC</strong> regulates general vs. personal financial advice under AFSL rules. Koshly is strictly personal record-keeping &amp; education.</li>
+      <li><strong>Open Banking (CDR):</strong> Automated bank feeds require Consumer Data Right accreditation or accredited intermediaries.</li>
+      <li><strong>Koshly Alignment:</strong> Manual/CSV/SMS import requires zero bank credentials; zero-knowledge cloud vault minimizes breach impact.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="SG">
+    <div class="guideline-head"><span class="guideline-flag">🇸🇬</span><div><h3>Singapore</h3><small class="muted">SGD (S$) · PayNow · Calendar FY</small></div><span class="tag tag-accent">PDPA</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Personal Data Protection Act (PDPA), enforced by the <strong>PDPC</strong> — consent, purpose limitation, accuracy, protection obligation, and mandatory breach notification for significant breaches.</li>
+      <li><strong>Financial Oversight:</strong> <strong>MAS</strong> regulates payment services and financial advisory activities. Koshly does not provide MAS-regulated services.</li>
+      <li><strong>Koshly Alignment:</strong> Strong technical protection (PBKDF2 + AES-256-GCM, <code>scrypt</code> auth, rate limiting, security headers) and local-only default.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="JP">
+    <div class="guideline-head"><span class="guideline-flag">🇯🇵</span><div><h3>Japan</h3><small class="muted">JPY (¥) · JP/EN UI · FY Apr–Mar</small></div><span class="tag tag-accent">APPI</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Act on the Protection of Personal Information (APPI), overseen by the <strong>PPC</strong> — specify purpose of use, keep data accurate/secure, restrict third-party transfers without consent.</li>
+      <li><strong>Financial Context:</strong> <strong>FSA</strong> oversees banking, payments, and investment advisory licensing. Koshly provides non-advisory analytics and education only.</li>
+      <li><strong>Koshly Alignment:</strong> Supports Japanese UI (<code>ja</code>) and JPY currency with honest live FX rates; no silent data sharing with third parties.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="BR">
+    <div class="guideline-head"><span class="guideline-flag">🇧🇷</span><div><h3>Brazil</h3><small class="muted">BRL (R$) · Pix · PT UI</small></div><span class="tag tag-accent">LGPD</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Lei Geral de Proteção de Dados (LGPD, Law 13.709/2018), overseen by the <strong>ANPD</strong> — legal basis, transparency, portability, anonymization, and deletion rights.</li>
+      <li><strong>Financial Context:</strong> Banco Central do Brasil oversees Pix &amp; Open Finance; CVM oversees securities advice. Koshly does not connect to Pix rails directly.</li>
+      <li><strong>Koshly Alignment:</strong> Portuguese UI (<code>pt</code>) + BRL support, local-first storage, encrypted vault export, and self-service account erasure.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card guideline-card" data-region="AE">
+    <div class="guideline-head"><span class="guideline-flag">🇦🇪</span><div><h3>United Arab Emirates</h3><small class="muted">AED · AR (RTL) UI</small></div><span class="tag tag-accent">Federal PDPL</span></div>
+    <ul>
+      <li><strong>Data Protection:</strong> Federal Decree-Law No. 45 of 2021 (PDPL), plus DIFC/ADGM regimes where applicable — explicit consent, security controls, and cross-border transfer safeguards.</li>
+      <li><strong>Financial Oversight:</strong> Central Bank of the UAE (CBUAE), DFSA, and FSRA regulate licensed financial and payment services.</li>
+      <li><strong>Koshly Alignment:</strong> Full Arabic RTL UI (<code>ar</code>) + AED currency, zero-knowledge ciphertext sync, and zero storage of bank credentials.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head">
+    <div>
+      <h2>Essential Platform Distribution Guidelines (Web vs. Mobile &amp; Desktop Apps)</h2>
+      <p class="muted">Why native apps build stronger user trust and what is required before publishing to app stores.</p>
+    </div>
+  </div>
+  <div class="three-col-mini">
+    <div class="mini-trust-box">
+      <strong><i class="bi bi-android2"></i> Android (Google Play)</strong>
+      <p class="muted">Package Koshly via Capacitor/PWA TWA into a signed <code>.aab</code>. Requires Play Store Privacy Policy URL (<code>/privacy</code>), Data Safety form, account deletion path (<code>/settings</code>), and one-time $25 developer fee.</p>
+    </div>
+    <div class="mini-trust-box">
+      <strong><i class="bi bi-apple"></i> iOS (App Store)</strong>
+      <p class="muted">Wrap local-first UI with Capacitor + native Face ID / Keychain. Requires Apple Developer Program ($99/yr), App Privacy nutrition labels, financial non-advisory disclaimer, and in-app account deletion.</p>
+    </div>
+    <div class="mini-trust-box">
+      <strong><i class="bi bi-laptop"></i> Desktop (Windows / macOS / Linux)</strong>
+      <p class="muted">Bundle with <strong>Tauri v2</strong> for a compact offline native binary with OS keychain storage. Code-signing certificates prevent SmartScreen/Gatekeeper warnings for everyday users.</p>
+    </div>
+  </div>
+</section>
+
+<p class="legal-footnote">
+  <i class="bi bi-info-circle"></i>
+  Regulatory frameworks evolve regularly. Always confirm current filing, tax, privacy, and licensing obligations with a qualified lawyer in your target country before commercial launch.
+</p>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const chips = document.querySelectorAll('#countryChips .chip');
+  const cards = document.querySelectorAll('#guidelinesGrid .guideline-card');
+  const search = document.getElementById('countrySearch');
+  let active = 'ALL';
+
+  function apply() {
+    const q = (search.value || '').trim().toLowerCase();
+    cards.forEach(c => {
+      const matchRegion = active === 'ALL' || c.dataset.region === active;
+      const matchText = !q || c.textContent.toLowerCase().includes(q);
+      c.style.display = (matchRegion && matchText) ? '' : 'none';
+    });
+  }
+
+  chips.forEach(ch => ch.addEventListener('click', () => {
+    chips.forEach(x => x.classList.remove('active'));
+    ch.classList.add('active');
+    active = ch.dataset.region;
+    apply();
+  }));
+  search.addEventListener('input', apply);
+})();
+</script>
+{% endblock %}

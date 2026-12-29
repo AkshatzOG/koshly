@@ -151,6 +151,26 @@ def settings():
     return render_template('settings.html', page='settings')
 
 
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html', page='privacy')
+
+
+@app.route('/terms')
+def terms():
+    return render_template('terms.html', page='terms')
+
+
+@app.route('/guidelines')
+def guidelines():
+    return render_template('guidelines.html', page='guidelines')
+
+
+@app.route('/security')
+def security():
+    return render_template('security.html', page='security')
+
+
 @app.get('/health')
 def health():
     return jsonify({

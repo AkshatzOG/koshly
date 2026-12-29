@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Terms of Service — Koshly V12{% endblock %}
+{% block crumb %}Terms of Service{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>USAGE TERMS &amp; DISCLAIMERS</p>
+    <h1>Terms of Service</h1>
+    <p class="muted">Last updated: December 29, 2026 · Important rules, financial non-advisory disclosures, and responsibility boundaries for using Koshly.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary" href="/privacy"><i class="bi bi-shield-check"></i> Privacy Policy</a>
+    <a class="btn-secondary" href="/guidelines"><i class="bi bi-globe2"></i> Country Guidelines</a>
+  </div>
+</section>
+
+<div class="legal-banner legal-banner-warn">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <div>
+    <strong>Not Licensed Financial, Investment, Tax, or Legal Advice.</strong>
+    <span>Koshly provides personal record-keeping, visualization, educational games, and automated rule-based summaries only. Always verify important financial, tax, or investment decisions with a qualified, licensed professional in your country.</span>
+  </div>
+</div>
+
+<section class="two-column" style="margin-top:16px;">
+  <article class="panel legal-card">
+    <h2>1. Acceptance &amp; Software Nature</h2>
+    <p>By accessing or running Koshly, you agree to these Terms. Koshly is open-source personal finance software licensed under the <strong>MIT License</strong> (see <code>LICENSE.md</code> in the repository).</p>
+    <ul>
+      <li>Koshly does <strong>not</strong> hold money, initiate bank transfers, execute trades, or act as a bank, broker, NBFC, payment aggregator, or registered investment advisor.</li>
+      <li><code>upi://pay</code> links generated in Family &amp; Splits simply hand off payment details to your chosen UPI app — Koshly never processes or guarantees payments.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>2. Accuracy of Data, FX Rates &amp; AI Replies</h2>
+    <ul>
+      <li><strong>User-Entered Data:</strong> Budget alerts, health scores, forecasts, and cashflow projections depend entirely on the accuracy of the transactions you enter or import.</li>
+      <li><strong>Live FX &amp; News:</strong> Exchange rates and news headlines come from third-party public feeds (<code>open.er-api.com</code> and Google News Business RSS). When offline, Koshly shows no fabricated fallback exchange rates.</li>
+      <li><strong>AI Assistant:</strong> Optional AI responses may contain errors or omissions. Never rely solely on an AI reply for tax filings, loans, debt restructuring, or securities trades.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>3. Passwords, Vault Passphrases &amp; Backups</h2>
+    <ul>
+      <li>You are solely responsible for safeguarding your device, optional account password, Local Passcode, Credential Locker passphrase, and <strong>Vault Passphrase</strong>.</li>
+      <li>Because encryption happens client-side with zero-knowledge design, <strong>lost passphrases cannot be reset or recovered</strong> by Koshly maintainers.</li>
+      <li>Keep independent encrypted <code>.eavault</code> backups before clearing browser data, switching devices, or upgrading browsers.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>4. Acceptable Use</h2>
+    <p>When using any hosted instance or API endpoint of Koshly, you agree <strong>not</strong> to:</p>
+    <ul>
+      <li>Upload unlawful, malicious, or plaintext sensitive banking credentials into sync endpoints.</li>
+      <li>Attempt brute-force attacks, automated scraping, denial-of-service, or bypass rate limits.</li>
+      <li>Impersonate Koshly as an official banking or government service to phish or mislead others.</li>
+      <li>Submit other people's private financial documents without their lawful consent.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>5. Third-Party Links &amp; Content</h2>
+    <p>News cards, documentation links, and UPI intents may open external websites or apps outside Koshly's control. Those services operate under their own terms and privacy policies. Scam Shield checks run heuristically on-device and cannot guarantee detection of every fraud or phishing attempt.</p>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>6. Warranty Disclaimer &amp; Liability</h2>
+    <p>Consistent with the MIT License, Koshly is provided <strong>"AS IS"</strong>, without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, uptime, or uninterrupted availability. To the maximum extent permitted by applicable law, the authors and contributors shall not be liable for any financial loss, missed payment, tax penalty, or data loss arising from use of the software.</p>
+  </article>
+</section>
+
+<p class="legal-footnote">
+  <i class="bi bi-file-earmark-text"></i>
+  These Terms are a practical open-source baseline and do not replace formal jurisdiction-specific legal review if Koshly is commercialized or deployed as a multi-tenant financial service.
+</p>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Security &amp; Encryption — Koshly V12{% endblock %}
+{% block crumb %}Security{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>ZERO-KNOWLEDGE TRUST CENTER</p>
+    <h1>Security &amp; Encryption</h1>
+    <p class="muted">How Koshly protects your money data locally and during optional cloud sync — plus honest limitations you should know.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn-secondary" href="/privacy"><i class="bi bi-shield-check"></i> Privacy Policy</a>
+    <a class="btn-secondary" href="https://github.com/AkshatzOG/koshly/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer"><i class="bi bi-github"></i> SECURITY.md</a>
+  </div>
+</section>
+
+<section class="spark-rail" style="margin-bottom:16px;">
+  <article class="panel mini-kpi"><span class="muted">Vault Cipher</span><strong>AES-256-GCM</strong><small class="muted">Web Crypto API</small></article>
+  <article class="panel mini-kpi"><span class="muted">Key Derivation</span><strong>PBKDF2-SHA256</strong><small class="muted">210,000 iterations</small></article>
+  <article class="panel mini-kpi"><span class="muted">Auth Password Hash</span><strong>scrypt</strong><small class="muted">Salted via Werkzeug</small></article>
+  <article class="panel mini-kpi"><span class="muted">Plaintext Cloud Sync</span><strong>HTTP 400 Blocked</strong><small class="muted">Zero-knowledge enforced</small></article>
+</section>
+
+<section class="two-column">
+  <article class="panel legal-card">
+    <h2>What Is Protected Today</h2>
+    <ul>
+      <li><strong>Client-Side Encryption:</strong> Before uploading to <code>PUT /api/vault/sync</code>, the browser derives a 256-bit key using a random 16-byte salt and encrypts the snapshot with a random 12-byte IV.</li>
+      <li><strong>Credential Locker:</strong> Optional bank/broker logins are encrypted with AES-256-GCM directly inside IndexedDB and never leave the device.</li>
+      <li><strong>HTTP Hardening:</strong> Enforces <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: same-origin</code>, <code>Permissions-Policy</code>, <code>Cross-Origin-Opener-Policy</code>, and <code>Cache-Control: no-store</code> on API routes.</li>
+      <li><strong>Auth &amp; Session Safety:</strong> <code>HttpOnly</code>, <code>SameSite=Lax</code> cookies, optional <code>Secure</code> flag, parameterized SQLite queries, 5 MB vault payload limit, and 6-attempt / 5-minute login rate limiting.</li>
+      <li><strong>Local UI Privacy:</strong> One-click Privacy Eye balance mask and optional salted SHA-256 app passcode screen.</li>
+    </ul>
+  </article>
+
+  <article class="panel legal-card">
+    <h2>Honest Security Limitations</h2>
+    <ul>
+      <li>No software is "100% unhackable." Malware, a compromised OS, a malicious browser extension, or a weak passphrase can still expose unlocked local data.</li>
+      <li>If you forget your <strong>Vault Passphrase</strong>, encrypted <code>.eavault</code> files and cloud blobs are permanently unrecoverable — by design.</li>
+      <li>A local passcode lock protects against casual shoulder-surfing on a shared device; use full AES-256-GCM encryption for strong cryptographic protection.</li>
+    </ul>
+    <h2 style="margin-top:18px;">Before Public Multi-User Launch</h2>
+    <ul>
+      <li>Enforce HTTPS strictly and set <code>FLASK_SECURE_COOKIES=1</code>.</li>
+      <li>Set a strong unique <code>FLASK_SECRET_KEY</code> environment variable.</li>
+      <li>Move SQLite (<code>server_vault.py</code>) to managed PostgreSQL with automated backups for horizontal scaling.</li>
+      <li>Keep Python dependencies patched and audit third-party feeds regularly.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="panel legal-card" style="margin-top:16px;">
+  <h2>Responsible Vulnerability Disclosure</h2>
+  <p>Found a security bug or loophole in Koshly? Please <strong>do not</strong> exploit it or publicly expose user data. Report issues privately or open a security advisory on GitHub at <a href="https://github.com/AkshatzOG/koshly/security/advisories" target="_blank" rel="noopener noreferrer">github.com/AkshatzOG/koshly/security/advisories</a> with clear reproduction steps and affected versions.</p>
+</section>
+{% endblock %}

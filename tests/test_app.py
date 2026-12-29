@@ -180,17 +180,29 @@ class FlaskAndSecurityTests(unittest.TestCase):
             os.environ['EA_VAULT_DB'] = self._old_env
         self.tmpdir.cleanup()
 
-    def test_all_18_pages_return_200_and_security_headers(self):
+    def test_all_22_pages_return_200_and_security_headers(self):
         pages = [
             '/', '/transactions', '/import', '/analytics', '/forecast', '/lab',
             '/pulse', '/shield', '/news', '/notifications', '/budgets', '/goals',
             '/family', '/portfolio', '/insights', '/assistant', '/arcade', '/settings',
+            '/privacy', '/terms', '/guidelines', '/security',
         ]
         for path in pages:
             resp = self.client.get(path)
             self.assertEqual(resp.status_code, 200, f'{path} failed')
             self.assertEqual(resp.headers.get('X-Content-Type-Options'), 'nosniff')
             self.assertEqual(resp.headers.get('X-Frame-Options'), 'DENY')
+
+    def test_footer_links_and_country_guidelines(self):
+        home = self.client.get('/').get_data(as_text=True)
+        for href in ('/privacy', '/terms', '/guidelines', '/security', 'LICENSE.md'):
+            self.assertIn(href, home)
+        self.assertIn('IndexedDB v7', home)
+        guide = self.client.get('/guidelines').get_data(as_text=True)
+        for law in ('DPDP Act 2023', 'GDPR', 'CCPA / CPRA', 'PIPEDA', 'PDPA', 'APPI', 'LGPD'):
+            self.assertIn(law, guide)
+        self.assertNotIn(r'\$25', guide)
+        self.assertNotIn(r'\$99', guide)
 
     def test_offline_assets_served(self):
         assets = [
