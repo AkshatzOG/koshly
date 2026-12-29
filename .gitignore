@@ -10,3 +10,13 @@ instance/
 *.sqlite3-wal
 *.sqlite3-shm
 *.db
+build/
+dist/
+*.spec
+mobile_dist/
+android/
+ios/
+node_modules/
+package.json
+package-lock.json
+capacitor.config.json

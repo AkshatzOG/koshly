@@ -178,16 +178,22 @@ Latest verified benchmark (`analyzer.analyze_expenses`, pure Python stdlib):
 
 ---
 
-## 📱 Mobile & Desktop App Roadmap
+## 📱 Distributable Apps (Windows `.exe` &amp; Android `.apk`)
 
-Users naturally trust signed native apps more than a random website URL for personal finances. Because Koshly already bundles all UI assets locally and uses IndexedDB + Web Crypto, it can ship natively without a full rewrite:
+Koshly no longer relies on a shared hosted website — users can run it directly as a **local desktop `.exe`** or **offline-first Android `.apk`**:
 
-| Platform | Recommended Path | Store / Distribution Notes |
+| Package | How It Works | Build Source |
 | --- | --- | --- |
-| **Today (All OS)** | Installable **PWA** (`static/manifest.webmanifest`) | Instant offline install on Android Chrome, iOS Safari, Edge, Chrome |
-| **Android** | **Capacitor** wrapping Koshly UI + native Biometrics / Secure Storage / Local Notifications | Signed `.aab` on Google Play (one-time `$25` dev fee; requires `/privacy` URL & Data Safety form) |
-| **iOS** | **Capacitor** + Face ID / Keychain / Camera QR scanner | Apple Developer Program (`$99/yr`; requires Privacy labels & in-app account deletion) |
-| **Windows / macOS / Linux** | **Tauri v2** (compact native shell + OS keychain) | Signed installers avoid SmartScreen / Gatekeeper warnings |
+| **`Koshly-windows-x64.exe`** | Bundles the full Flask backend + UI via `PyInstaller` ([desktop_app.py](desktop_app.py)). Opens in a dedicated app window on `127.0.0.1` and stores vault data under `%LOCALAPPDATA%\Koshly\`. | GitHub Actions (`windows-latest`) |
+| **`Koshly-android-debug.apk`** | Exports all 22 pages + offline static assets via [build_mobile.py](build_mobile.py) and wraps them with **Capacitor Android**. Runs 100% locally offline with IndexedDB &amp; AES-256-GCM. | GitHub Actions (`ubuntu-latest`) |
+| **iOS (`.ipa`) / macOS / Linux** | Reuse `mobile_dist/` with Capacitor (iOS App Store, `$99/yr`) or **Tauri v2** (compact desktop app). | Future release |
+
+### Build `.exe` &amp; `.apk` Automatically via GitHub Actions
+No Android Studio, Rust, or PyInstaller needed on your PC:
+1. Open the **Actions** tab on GitHub → select **Build Windows EXE &amp; Android APK** → click **Run workflow** (or push a tag like `git tag v12.1 && git push origin v12.1`).
+2. Download `Koshly-windows-x64.exe` and `Koshly-android-debug.apk` from the workflow **Artifacts** (or directly from the **Releases** page on tag pushes).
+
+> **Trust &amp; Signing Note:** Debug APKs and unsigned Windows EXEs may show SmartScreen or "Install unknown apps" prompts until signed with a release keystore (Android) or code-signing certificate (Windows). Publishing to Google Play (`$25` one-time) and Apple App Store (`$99/yr`) requires verified privacy disclosures (`/privacy`) and in-app account deletion.
 
 ---
 

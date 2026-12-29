@@ -1,4 +1,4 @@
-"""Production WSGI entry point for PythonAnywhere, Gunicorn, or Render."""
+"""Production WSGI entry point for Gunicorn or self-hosted servers."""
 from app import app as application
 
 app = application

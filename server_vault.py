@@ -10,6 +10,7 @@ import hashlib
 import os
 import re
 import sqlite3
+import sys
 import time
 from pathlib import Path
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -20,13 +21,24 @@ MAX_FAILS = 6
 LOCK_WINDOW_SEC = 300  # 5 minutes
 
 
+def get_data_dir():
+    custom_dir = os.environ.get('KOSHLY_DATA_DIR')
+    if custom_dir:
+        path = Path(custom_dir)
+    elif getattr(sys, 'frozen', False):
+        base = os.environ.get('LOCALAPPDATA') or os.environ.get('XDG_DATA_HOME')
+        path = (Path(base) / 'Koshly') if base else (Path.home() / '.koshly')
+    else:
+        path = Path(__file__).resolve().parent / 'instance'
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def get_db_path():
     custom = os.environ.get('EA_VAULT_DB')
     if custom:
         return Path(custom)
-    instance_dir = Path(__file__).resolve().parent / 'instance'
-    instance_dir.mkdir(parents=True, exist_ok=True)
-    return instance_dir / 'vault.sqlite3'
+    return get_data_dir() / 'vault.sqlite3'
 
 
 @contextmanager

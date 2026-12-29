@@ -2,6 +2,7 @@ from collections import defaultdict
 import json
 import os
 import secrets
+import sys
 import time
 from pathlib import Path
 
@@ -16,11 +17,17 @@ AI_RATE_LIMIT = 12
 AI_RATE_WINDOW = 60
 
 
+def _resource_root():
+    if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+        return Path(sys._MEIPASS)
+    return Path(__file__).resolve().parent
+
+
 def _load_or_create_secret_key():
     env_key = os.environ.get('FLASK_SECRET_KEY') or os.environ.get('SECRET_KEY')
     if env_key:
         return env_key
-    instance_dir = Path(__file__).resolve().parent / 'instance'
+    instance_dir = vault.get_data_dir()
     instance_dir.mkdir(parents=True, exist_ok=True)
     key_file = instance_dir / '.secret_key'
     if key_file.exists():
@@ -30,7 +37,12 @@ def _load_or_create_secret_key():
     return new_key
 
 
-app = Flask(__name__)
+_ROOT = _resource_root()
+app = Flask(
+    __name__,
+    template_folder=str(_ROOT / 'templates'),
+    static_folder=str(_ROOT / 'static'),
+)
 app.config.update(
     SECRET_KEY=_load_or_create_secret_key(),
     MAX_CONTENT_LENGTH=6 * 1024 * 1024,

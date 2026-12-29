@@ -302,6 +302,22 @@ class FlaskAndSecurityTests(unittest.TestCase):
         self.assertIn('articles', data)
         self.assertIsInstance(data['articles'], list)
 
+    def test_mobile_static_export_bundle(self):
+        import build_mobile
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_mobile.build_mobile_bundle(output_dir=tmp)
+            for filename in build_mobile.ROUTES.values():
+                self.assertTrue((out / filename).exists(), f'Missing exported {filename}')
+            home = (out / 'index.html').read_text(encoding='utf-8')
+            self.assertIn('href="static/style.css"', home)
+            self.assertIn('href="transactions.html"', home)
+            self.assertIn('href="privacy.html"', home)
+            self.assertNotIn('href="/static/', home)
+            self.assertNotIn('url_for', home)
+            # Ensure API endpoints inside JS were not rewritten
+            v10_js = (out / 'static' / 'js' / 'v10.js').read_text(encoding='utf-8')
+            self.assertIn('/api/news', v10_js)
+
 
 if __name__ == '__main__':
     unittest.main()
