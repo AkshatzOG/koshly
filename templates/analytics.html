@@ -1,41 +1,68 @@
 {% extends 'base.html' %}
-{% block title %}Analytics — Expense Analyzer V5{% endblock %}
+{% block title %}Analytics — Koshly V10{% endblock %}
 {% block crumb %}Analytics{% endblock %}
 {% block content %}
-<section class="page-heading analytics-heading">
-  <div><p class="eyebrow">V5.2 • FINANCIAL ANALYTICS</p><h1>See where the money moves.</h1><p class="muted">Compare periods, measure cash flow and uncover spending behavior from your ledger.</p></div>
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>FINANCIAL ANALYTICS</p>
+    <h1>See where the money moves.</h1>
+    <p class="muted">Compare periods, inspect weekday behavior, and run a What-If savings projection.</p>
+  </div>
   <div class="period-controls">
     <label>Period<select id="analyticsPeriod"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option><option value="all">All time</option><option value="custom">Custom range</option></select></label>
-    <div id="customDates" class="custom-dates hidden"><label>From<input id="analyticsStart" type="date"></label><label>To<input id="analyticsEnd" type="date"></label><button class="secondary-button" id="applyRange" type="button">Apply</button></div>
+    <label>Custom Date Range<input id="analyticsRange" type="text" placeholder="Pick start → end"></label>
   </div>
 </section>
+
 <section class="metric-grid">
-  <article class="metric-card"><span>Period expenses</span><strong id="aTotal">₹0</strong><small id="aExpenseMeta">0 expense transactions</small></article>
-  <article class="metric-card featured"><span>Net cash flow</span><strong id="aNet">₹0</strong><small id="aNetMeta">Income − expenses</small></article>
-  <article class="metric-card"><span>Spending velocity</span><strong id="aVelocity">₹0</strong><small>average expense per day</small></article>
-  <article class="metric-card"><span>Period change</span><strong id="aChange">—</strong><small id="aChangeMeta">vs previous period</small></article>
+  <article class="metric-card"><span class="metric-label">Period Expenses</span><strong class="metric-value money-val" id="aTotal">₹0</strong><small id="aExpenseMeta">0 expenses</small></article>
+  <article class="metric-card featured"><span class="metric-label">Net Cash Flow</span><strong class="metric-value money-val" id="aNet">₹0</strong><small id="aNetMeta">Income − expenses</small></article>
+  <article class="metric-card"><span class="metric-label">Daily Velocity</span><strong class="metric-value money-val" id="aVelocity">₹0</strong><small>average spend / day</small></article>
+  <article class="metric-card"><span class="metric-label">Period Change</span><strong class="metric-value" id="aChange">—</strong><small id="aChangeMeta">vs previous period</small></article>
 </section>
+
 <section class="comparison-strip">
-  <div><span>Income</span><strong id="aIncome">₹0</strong></div>
-  <div><span>Average transaction</span><strong id="aAverage">₹0</strong></div>
-  <div><span>Projected period spend</span><strong id="aProjected">₹0</strong></div>
-  <div><span>Savings rate</span><strong id="aSavings">0%</strong></div>
+  <div><span>Income</span><strong class="money-val" id="aIncome">₹0</strong></div>
+  <div><span>Avg Transaction</span><strong class="money-val" id="aAverage">₹0</strong></div>
+  <div><span>Projected Spend</span><strong class="money-val" id="aProjected">₹0</strong></div>
+  <div><span>Savings Rate</span><strong id="aSavings">0%</strong></div>
 </section>
+
 <section class="dashboard-grid">
-  <article class="panel chart-panel"><div class="panel-head"><div><h2>Daily cash movement</h2><p class="muted">Expense outflow versus income inflow.</p></div></div><div class="chart-wrap tall"><canvas id="cashflowChart"></canvas></div></article>
-  <article class="panel chart-panel"><div class="panel-head"><div><h2>Category mix</h2><p class="muted">Current-period expense allocation.</p></div></div><div class="donut-wrap"><canvas id="analyticsCategory"></canvas></div><div id="analyticsCategoryLegend" class="legend-list"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Daily Cash Movement</h2><p class="muted">Income inflow vs. expense outflow.</p></div></div><div id="cashflowChart" class="chart-box tall"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Category Mix</h2><p class="muted">Current-period allocation.</p></div></div><div id="analyticsCategory" class="chart-box compact"></div><div id="analyticsCategoryLegend" class="legend-grid"></div></article>
 </section>
+
 <section class="dashboard-grid">
-  <article class="panel chart-panel"><div class="panel-head"><div><h2>Monthly comparison</h2><p class="muted">Expense trend by month inside the selected range.</p></div></div><div class="chart-wrap"><canvas id="analyticsMonthly"></canvas></div></article>
-  <article class="panel chart-panel"><div class="panel-head"><div><h2>Weekday behavior</h2><p class="muted">Which days carry the most expense outflow.</p></div></div><div class="chart-wrap"><canvas id="analyticsWeekday"></canvas></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Monthly Comparison</h2><p class="muted">Total expenses per month.</p></div></div><div id="analyticsMonthly" class="chart-box"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Weekday Behavior</h2><p class="muted">Which days carry the highest spend.</p></div></div><div id="analyticsWeekday" class="chart-box"></div></article>
 </section>
-<section class="two-column">
-  <article class="panel"><div class="panel-head"><div><h2>Category trends</h2><p class="muted">Current period versus the previous comparable period.</p></div></div><div id="categoryTrends" class="trend-list"></div></article>
-  <article class="panel"><div class="panel-head"><div><h2>Payment methods</h2><p class="muted">How expense outflow was paid.</p></div></div><div id="paymentBreakdown" class="stack-list"></div></article>
+
+<section class="panel" style="margin-bottom:16px;background:linear-gradient(135deg,var(--surface),var(--surface-2));">
+  <div class="panel-head">
+    <div><span class="tag tag-accent">Interactive Simulator</span><h2 style="margin-top:6px;">What-If Savings Booster</h2><p class="muted">Slide to see what trimming discretionary outflow unlocks (assumes 10% compounded annual return over 5 years).</p></div>
+  </div>
+  <div class="two-column" style="margin-bottom:0;align-items:center;">
+    <div class="slider-row" style="margin-bottom:0;">
+      <div class="slider-row-head"><span>Trim current spend by</span><span id="whatIfPct" class="tag tag-accent">15%</span></div>
+      <input id="whatIfSlider" type="range" min="5" max="40" step="1" value="15">
+    </div>
+    <div class="goal-stats" style="margin:0;grid-template-columns:repeat(3,1fr);">
+      <div><span>Monthly Freed</span><strong class="money-val text-success" id="whatIfMonthly">₹0</strong></div>
+      <div><span>1-Year Saved</span><strong class="money-val" id="whatIfYearly">₹0</strong></div>
+      <div><span>5-Year @ 10%</span><strong class="money-val text-success" id="whatIf5Yr">₹0</strong></div>
+    </div>
+  </div>
 </section>
+
 <section class="two-column">
-  <article class="panel"><div class="panel-head"><div><h2>Merchant concentration</h2><p class="muted">Top merchants or descriptions by expense value.</p></div></div><div id="merchantBreakdown" class="stack-list"></div></article>
-  <article class="panel"><div class="panel-head"><div><h2>Recurring signals</h2><p class="muted">Transactions marked recurring plus repeated merchant patterns.</p></div></div><div id="recurringBreakdown" class="stack-list"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Category Trends</h2><p class="muted">Current vs. previous period.</p></div></div><div id="categoryTrends" class="trend-list"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Payment Methods</h2><p class="muted">How outflow was paid.</p></div></div><div id="paymentBreakdown" class="stack-list"></div></article>
+</section>
+
+<section class="two-column">
+  <article class="panel"><div class="panel-head"><div><h2>Merchant Concentration</h2><p class="muted">Top merchants by spend.</p></div></div><div id="merchantBreakdown" class="stack-list"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Recurring Signals</h2><p class="muted">Flagged recurring + consistent cadence detection.</p></div></div><div id="recurringBreakdown" class="stack-list"></div></article>
 </section>
 {% endblock %}
 {% block scripts %}<script>window.EA.analytics();</script>{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Import Hub — Koshly V10{% endblock %}
+{% block crumb %}Import Hub{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>CONNECT &amp; IMPORT DATA</p>
+    <h1>Bring your data without typing.</h1>
+    <p class="muted">Import bank/UPI/broker CSV, TSV, or JSON statements — or paste messy SMS &amp; WhatsApp expense lines — 100% locally in your browser.</p>
+  </div>
+  <span class="tag tag-accent"><i class="bi bi-shield-check"></i> Files parsed locally in browser</span>
+</section>
+
+<section class="two-column">
+  <article class="panel">
+    <div class="panel-head"><div><h2>1. Upload Bank, UPI or Broker Export</h2><p class="muted">Supports HDFC/ICICI/SBI statements, GPay/PhonePe/Paytm exports, Zerodha/Groww holdings CSV, or JSON.</p></div></div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <label>Import destination
+        <select id="importTarget">
+          <option value="tx">Transactions Ledger (Expenses &amp; Income)</option>
+          <option value="portfolio">Portfolio Holdings (Stocks, MF, Gold...)</option>
+        </select>
+      </label>
+    </div>
+    <div class="dropzone" id="importDrop">
+      <input id="importFileInput" type="file" accept=".csv,.tsv,.json,text/csv,application/json">
+      <i class="bi bi-cloud-arrow-up-fill" style="font-size:32px;color:var(--brand-dark);"></i>
+      <h3 style="margin-top:8px;">Drop your CSV, TSV, or JSON here</h3>
+      <p class="muted">or click to browse from your computer/phone. You'll map columns &amp; preview before saving.</p>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h2>2. Quick Paste: SMS / Bank Alert / Note</h2><p class="muted">Paste one or more messy lines — amounts, dates, merchants, and categories auto-extract.</p></div></div>
+    <div class="expense-form">
+      <textarea id="smsInput" rows="5" placeholder="Debited Rs. 450.00 at SWIGGY via UPI on 2026-12-27&#10;Credited INR 85,000 salary 2026-12-01&#10;Paid 1200 petrol card"></textarea>
+      <div class="form-actions">
+        <button type="button" class="btn-primary" id="parseSmsBtn"><i class="bi bi-magic"></i> Parse Lines</button>
+        <button type="button" class="btn-accent hidden" id="commitSmsBtn"><i class="bi bi-check2-all"></i> Save Parsed Rows</button>
+      </div>
+      <div id="smsPreview"></div>
+    </div>
+  </article>
+</section>
+
+<section class="panel hidden" id="mapperPanel" style="margin-bottom:16px;">
+  <div class="panel-head">
+    <div><h2>Map Columns &amp; Preview</h2><p class="muted" id="importPreviewCount">0 valid rows ready</p></div>
+    <button type="button" class="btn-primary" id="commitFileImport"><i class="bi bi-check2-all"></i> Import Now</button>
+  </div>
+  <div id="mapperFields" class="mapper-grid"></div>
+  <div id="importPreviewTable"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head" style="margin-bottom:0;">
+    <div>
+      <span class="tag"><i class="bi bi-bank"></i> Roadmap: Live Auto-Sync</span>
+      <h3 style="margin-top:8px;">Why no bank login passwords?</h3>
+      <p class="muted" style="max-width:74ch;">Real-time automatic bank &amp; investment sync in India requires regulated <strong>Account Aggregator (AA)</strong> partners (e.g., Setu, Finvu, Sahamati) or Plaid internationally — never storing user banking passwords. Until live AA integration is added, this Import Hub lets you bring statements securely in seconds with zero third-party credential exposure.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.importer();</script>{% endblock %}

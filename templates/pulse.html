@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Money Pulse &amp; Wrapped — Koshly V10{% endblock %}
+{% block crumb %}Money Pulse{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>SEISMOLOGY × MUSIC × RPG × WRAPPED</p>
+    <h1>Money Pulse &amp; Passport</h1>
+    <p class="muted">See spending tremors as a seismograph, literally <strong>hear your month</strong> with Web Audio synthesis, unlock real-data RPG skills, and export your Money Wrapped card.</p>
+  </div>
+  <button type="button" class="btn-accent" id="pulsePlayBtn"><i class="bi bi-play-fill"></i> Hear Your Month</button>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card featured"><span class="metric-label">Safe to Spend Today</span><strong class="metric-value money-val" id="pulseSafeToday">₹0</strong><small>remaining daily budget pace</small></article>
+  <article class="metric-card"><span class="metric-label">Peak Tremor Magnitude</span><strong class="metric-value" id="pulseRichter">0.0 M</strong><small>spending spike vs avg day</small></article>
+  <article class="metric-card"><span class="metric-label">Largest Spike Day</span><strong class="metric-value money-val" id="pulsePeak">₹0</strong><small id="pulsePeakSub">—</small></article>
+  <article class="metric-card"><span class="metric-label">Zero-Spend Days</span><strong class="metric-value text-success" id="pulseZeroDays">0 / 30</strong><small>calm days last 30d</small></article>
+</section>
+
+<section class="panel" style="margin-bottom:16px;">
+  <div class="panel-head">
+    <div><h2>30-Day Spending Seismograph</h2><p class="muted" id="pulseNowDay">Income plays warm major chords · Calm days ping high · Big splurges rumble low bass.</p></div>
+  </div>
+  <div id="seismoChart" class="chart-box tall"></div>
+</section>
+
+<section class="two-column">
+  <article class="wrapped-card">
+    <span class="promo-pill"><i class="bi bi-stars"></i> Money Wrapped</span>
+    <h2 id="wrapPersona" style="color:#fff;font-size:28px;margin:10px 0 6px;">—</h2>
+    <p id="wrapDesc" style="color:rgba(255,255,255,0.8);margin:0 0 18px;font-size:13.5px;">—</p>
+    <div class="wrapped-grid">
+      <div><span>Month Spend</span><strong id="wrapSpend">₹0</strong></div>
+      <div><span>Savings Rate</span><strong id="wrapSavings">0%</strong></div>
+      <div><span>Health Score</span><strong id="wrapHealth">0/100</strong></div>
+      <div><span>Top Category</span><strong id="wrapTopCat">—</strong></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+      <button type="button" class="btn-accent" id="wrapDownloadBtn"><i class="bi bi-download"></i> Download PNG Card</button>
+      <button type="button" class="btn-secondary" id="wrapCopyBtn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);"><i class="bi bi-clipboard"></i> Copy Summary</button>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <div><h2>Real-Data RPG Skill Tree</h2><p class="muted">Unlocked strictly by real financial habits — never fake quiz points.</p></div>
+      <span class="tag tag-accent" id="rpgCount">0 / 9</span>
+    </div>
+    <div class="rpg-grid" id="rpgTree"></div>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.pulse();</script>{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Cashflow Weather Radar — Koshly V10{% endblock %}
+{% block crumb %}Weather Radar{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>METEOROLOGY × FINANCE</p>
+    <h1>Cashflow Weather Radar</h1>
+    <p class="muted">Stop driving by the rear-view mirror. Forecast your next 30–90 days and crash-test income drops, medical shocks, and inflation live.</p>
+  </div>
+  <button type="button" class="btn-secondary no-print" id="fcPrintBtn"><i class="bi bi-printer"></i> Print / Save PDF Brief</button>
+</section>
+
+<section class="weather-banner clear" id="weatherBanner">
+  <div class="weather-icon" id="weatherIcon">☀️</div>
+  <div>
+    <h2 id="weatherTitle">Calculating forecast…</h2>
+    <p id="weatherSub">Combining recurring income, daily burn rate, and upcoming reminders.</p>
+  </div>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card"><span class="metric-label">Current Runway <button type="button" class="gloss-pill" data-tip="runway">?</button></span><strong class="metric-value" id="fcRunway">—</strong><small>at stress daily burn</small></article>
+  <article class="metric-card featured"><span class="metric-label">Baseline End Balance</span><strong class="metric-value money-val" id="fcEndBase">₹0</strong><small>without shocks</small></article>
+  <article class="metric-card"><span class="metric-label">Stress End Balance</span><strong class="metric-value money-val" id="fcEndStress">₹0</strong><small>with crash-test inputs</small></article>
+  <article class="metric-card"><span class="metric-label">Lowest Projected Point</span><strong class="metric-value money-val" id="fcMinBal">₹0</strong><small>danger floor check</small></article>
+</section>
+
+<section class="spark-grid">
+  <article class="panel">
+    <div class="panel-head"><div><h2>90-Day Forecast Curve</h2><p class="muted">Baseline (solid) vs. Crash-Test Scenario (dashed).</p></div></div>
+    <div id="fcChart" class="chart-box tall"></div>
+  </article>
+
+  <aside class="panel no-print">
+    <div class="panel-head"><div><h2>Crash-Test Controls</h2><p class="muted">Simulate turbulence before it hits.</p></div></div>
+    <div class="expense-form">
+      <label>Starting Liquid Cash<input id="fcStartCash" type="number" step="1000" min="0" value="50000"></label>
+      <label>Forecast Horizon
+        <select id="fcHorizon">
+          <option value="30">Next 30 Days</option>
+          <option value="60">Next 60 Days</option>
+          <option value="90" selected>Next 90 Days</option>
+        </select>
+      </label>
+      <div class="slider-row">
+        <div class="slider-row-head"><span>Income Drop</span><span id="fcDropV" class="tag tag-warning">-0%</span></div>
+        <input id="fcDrop" type="range" min="0" max="50" step="5" value="0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-row-head"><span>Day +14 Emergency Shock</span><span id="fcShockV" class="tag tag-danger">₹0</span></div>
+        <input id="fcShock" type="range" min="0" max="100000" step="5000" value="0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-row-head"><span>Inflation / Burn Surge</span><span id="fcInflV" class="tag">+0%</span></div>
+        <input id="fcInfl" type="range" min="0" max="20" step="1" value="0">
+      </div>
+    </div>
+  </aside>
+</section>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head"><div><h2>Upcoming Cashflow Events</h2><p class="muted">Paychecks, reminders, and simulated storm hits in chronological order.</p></div></div>
+  <div id="stormTimeline" class="insight-list"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.forecast();</script>{% endblock %}

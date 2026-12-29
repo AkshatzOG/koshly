@@ -1,1 +1,146 @@
-{% extends 'base.html' %}{% block title %}Settings — Expense Analyzer V5{% endblock %}{% block crumb %}Settings{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">SETTINGS</p><h1>Control your workspace.</h1><p class="muted">Preferences, portable backups and local data management.</p></div></section><section class="settings-grid"><article class="panel"><div class="panel-head"><div><h2>Preferences</h2><p class="muted">Personalize the interface.</p></div></div><label>Currency<select id="currency"><option value="INR">Indian Rupee (₹)</option><option value="USD">US Dollar ($)</option><option value="EUR">Euro (€)</option><option value="GBP">British Pound (£)</option></select></label><label>Appearance<select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button class="primary-button full" id="saveSettings" type="button">Save preferences</button></article><article class="panel"><div class="panel-head"><div><h2>Portable vault</h2><p class="muted">Create a user-controlled backup that can live outside browser storage.</p></div></div><div class="settings-actions"><button class="secondary-button full" id="exportVault" type="button">Export .eavault backup</button><label class="file-button full">Restore .eavault<input id="importVault" type="file" accept=".eavault,.json,application/json"></label><button class="secondary-button full" id="exportCsv" type="button">Export CSV</button><button class="secondary-button full" id="loadDemo" type="button">Load V5 demo data</button></div></article><article class="panel danger-panel"><div class="panel-head"><div><h2>Danger zone</h2><p class="muted">This deletes the local V5 database.</p></div></div><button class="danger-button full" id="clearAll" type="button">Delete all local data</button></article></section><section class="panel privacy-panel"><div class="privacy-large">⌁</div><div><h2>Local-first architecture</h2><p class="muted">V5 uses IndexedDB as the working database. A portable <strong>.eavault</strong> file gives you an explicit backup that is independent of browser storage. The Flask service only performs analysis/categorization and does not store your ledger.</p></div></section>{% endblock %}{% block scripts %}<script>window.EA.settings();</script>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Vault &amp; Settings — Koshly V12{% endblock %}
+{% block crumb %}Vault &amp; Settings{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>THEMES, LANGUAGES, FX &amp; SECURITY</p>
+    <h1>Control your Koshly.</h1>
+    <p class="muted">4 palettes with dedicated Light &amp; Dark modes, 8 languages, live FX rates, zero-knowledge sync, and an AES-256 credential locker.</p>
+  </div>
+</section>
+
+<section class="two-column">
+  <article class="panel">
+    <div class="panel-head">
+      <div><h2>Theme Studio (4 × Light &amp; Dark)</h2><p class="muted">Every palette includes its own crafted Light &amp; Dark mode.</p></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-secondary btn-sm" id="modeLightBtn"><i class="bi bi-sun"></i> Light</button>
+        <button type="button" class="btn-secondary btn-sm" id="modeDarkBtn"><i class="bi bi-moon-stars"></i> Dark</button>
+      </div>
+    </div>
+    <div class="theme-grid">
+      <button type="button" class="theme-swatch" data-theme-pick="forest">
+        <div class="swatch-dots"><span style="background:#051C12"></span><span style="background:#B4F105"></span><span style="background:#F4F6F5"></span></div>
+        <strong>Forest Spark</strong><small>Light &amp; Dark obsidian green</small>
+      </button>
+      <button type="button" class="theme-swatch" data-theme-pick="ivory">
+        <div class="swatch-dots"><span style="background:#18181B"></span><span style="background:#E06236"></span><span style="background:#FAF7F2"></span></div>
+        <strong>Editorial Ivory</strong><small>Light cream &amp; warm charcoal</small>
+      </button>
+      <button type="button" class="theme-swatch" data-theme-pick="mint">
+        <div class="swatch-dots"><span style="background:#0A332F"></span><span style="background:#0D9488"></span><span style="background:#F1FAF7"></span></div>
+        <strong>Mint Studio</strong><small>Light teal &amp; abyssal dark</small>
+      </button>
+      <button type="button" class="theme-swatch" data-theme-pick="ocean">
+        <div class="swatch-dots"><span style="background:#0A192F"></span><span style="background:#38BDF8"></span><span style="background:#F3F6FB"></span></div>
+        <strong>Ocean Sapphire</strong><small>Light sky &amp; midnight navy</small>
+      </button>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h2>Language, Currency &amp; Live FX</h2><p class="muted">Real exchange rates via open.er-api.com (zero fake rates when offline).</p></div></div>
+    <div class="expense-form">
+      <div class="form-row">
+        <label>Language<select id="langSelect"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="ja">日本語</option><option value="ar">العربية (RTL)</option></select></label>
+        <label>Display Currency<select id="currency"><option value="INR">INR (₹)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="JPY">JPY (¥)</option><option value="AED">AED</option><option value="SGD">SGD (S$)</option><option value="CAD">CAD (C$)</option><option value="AUD">AUD (A$)</option><option value="CHF">CHF</option><option value="BRL">BRL (R$)</option><option value="ZAR">ZAR</option></select></label>
+      </div>
+      <div class="fx-row"><span id="fxStatus">Checking live rates…</span><button type="button" class="btn-secondary btn-sm" id="fxRefreshBtn">Refresh FX</button></div>
+      <label>Analysis Engine<select id="engineMode"><option value="local">Local Browser Engine (Zero data leaves device)</option><option value="server">Flask Server API (/api/analyze + offline fallback)</option></select></label>
+      <label>Festival / Special Day Mode<select id="festivalPreviewSelect"><option value="">Auto-detect today's date</option><option value="diwali">🪔 Preview Diwali</option><option value="holi">🎨 Preview Holi</option><option value="eid">🌙 Preview Eid</option><option value="budget_day">📜 Preview Union Budget Day</option><option value="new_fy">📊 Preview New Financial Year</option><option value="savings_day">🏦 Preview World Savings Day</option><option value="christmas">🎄 Preview Christmas</option><option value="none">Off</option></select></label>
+      <button class="btn-primary full" id="saveSettings" type="button">Save preferences</button>
+    </div>
+  </article>
+</section>
+
+<section class="settings-grid-3">
+  <article class="panel">
+    <div class="panel-head"><div><h2><i class="bi bi-shield-lock-fill"></i> E2E Encrypted Vault <button type="button" class="gloss-pill" data-tip="pbkdf2">?</button></h2><p class="muted">AES-256-GCM + PBKDF2 (210k rounds) via Web Crypto API.</p></div></div>
+    <div class="expense-form">
+      <label>Vault Passphrase<input id="vaultPass" type="password" placeholder="Set password to encrypt/unlock" autocomplete="new-password"></label>
+      <small id="passStrength" class="muted">No passphrase (unencrypted JSON)</small>
+      <button class="btn-primary full" id="exportVault" type="button"><i class="bi bi-lock-fill"></i> Export .eavault</button>
+      <label class="file-button full"><i class="bi bi-unlock-fill"></i> Restore .eavault<input id="importVault" type="file" accept=".eavault,.json,application/json"></label>
+      <button class="btn-secondary full" id="exportCsv" type="button"><i class="bi bi-filetype-csv"></i> Export CSV</button>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h2><i class="bi bi-key-fill"></i> App Lock Screen</h2><p class="muted">Client-side passcode shield for shared devices.</p></div></div>
+    <div class="expense-form">
+      <span class="tag tag-accent" id="lockStatus">No passcode set</span>
+      <label>Set / Change Passcode<input id="appPasscode" type="password" placeholder="Min 4 characters" autocomplete="new-password"></label>
+      <button class="btn-primary full" id="setPasscode" type="button">Enable Passcode Lock</button>
+      <button class="btn-secondary full hidden" id="removePasscode" type="button">Remove Passcode</button>
+      <button class="btn-secondary full" id="loadDemo" type="button"><i class="bi bi-rocket-takeoff"></i> Load Sample Data</button>
+    </div>
+  </article>
+
+  <article class="panel danger-panel">
+    <div class="panel-head"><div><h2>Danger Zone</h2><p class="muted">Wipes all local IndexedDB stores in this browser.</p></div></div>
+    <div class="stack">
+      <button class="btn-secondary full" id="pickAutoBackup" type="button"><i class="bi bi-hdd-fill"></i> Save Encrypted File on Device</button>
+      <p class="muted">Tip: Export an encrypted <strong>.eavault</strong> backup or sync to your Zero-Knowledge Cloud Account below before clearing.</p>
+      <button class="btn-danger full" id="clearAll" type="button"><i class="bi bi-trash3"></i> Delete all local data</button>
+    </div>
+  </article>
+</section>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head">
+    <div>
+      <h2><i class="bi bi-cloud-check-fill"></i> Zero-Knowledge Cloud Sync <button type="button" class="gloss-pill" data-tip="zero-knowledge">?</button></h2>
+      <p class="muted">Your browser encrypts your entire vault with <strong>AES-256-GCM</strong> before upload. The server stores only opaque ciphertext.</p>
+    </div>
+    <span class="sync-pill" id="authStatus">Checking session…</span>
+  </div>
+  <div id="authForms">
+    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <label>Display Name<input id="authName" type="text" placeholder="Akshat"></label>
+      <label>Email<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+      <label>Account Password (min 8 chars)<input id="authPassword" type="password" placeholder="••••••••" autocomplete="current-password"></label>
+    </div>
+    <div class="form-actions" style="margin-top:12px;">
+      <button type="button" class="btn-primary" id="authLoginBtn">Sign In</button>
+      <button type="button" class="btn-secondary" id="authRegisterBtn">Create Account</button>
+    </div>
+  </div>
+  <div id="authSignedIn" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div><strong id="authUserLabel">Signed in</strong><p class="muted small">Enter your Vault Passphrase above to encrypt/decrypt your cloud backup.</p></div>
+      <div class="form-actions">
+        <button type="button" class="btn-primary" id="cloudPushBtn"><i class="bi bi-cloud-upload-fill"></i> Encrypt &amp; Push</button>
+        <button type="button" class="btn-secondary" id="cloudPullBtn"><i class="bi bi-cloud-download-fill"></i> Pull &amp; Decrypt</button>
+        <button type="button" class="btn-danger" id="authLogoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head">
+    <div>
+      <h2><i class="bi bi-safe-fill"></i> Encrypted Credential Locker <button type="button" class="gloss-pill" data-tip="aes-256-gcm">?</button></h2>
+      <p class="muted">Optional local-only vault to save bank/broker logins — AES-256-GCM encrypted in IndexedDB before saving (never plaintext, never uploaded).</p>
+    </div>
+    <span class="tag tag-accent" id="lockerStatus">Locked</span>
+  </div>
+  <div id="lockerUnlockBox" class="form-row" style="grid-template-columns:1fr auto;max-width:460px;">
+    <input id="lockerPass" type="password" placeholder="Enter Locker passphrase (min 4 chars)" autocomplete="off">
+    <button type="button" class="btn-primary" id="lockerUnlockBtn"><i class="bi bi-unlock-fill"></i> Unlock</button>
+  </div>
+  <div id="lockerBody" class="hidden">
+    <form id="lockerForm" class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr auto;align-items:end;margin-bottom:14px;">
+      <label>Site / App<input id="credSite" type="text" required placeholder="e.g. Zerodha"></label>
+      <label>Username / Email<input id="credUser" type="text" required placeholder="user@email.com"></label>
+      <label>Password<input id="credPass" type="password" required placeholder="••••••••"></label>
+      <label>Note<input id="credNote" type="text" placeholder="Optional"></label>
+      <button type="submit" class="btn-primary" style="height:40px;">Encrypt</button>
+    </form>
+    <div id="lockerList" class="stack"></div>
+    <button type="button" class="btn-secondary btn-sm" id="lockerLockBtn" style="margin-top:12px;"><i class="bi bi-lock-fill"></i> Lock Now</button>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.settings();</script>{% endblock %}

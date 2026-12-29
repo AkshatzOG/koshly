@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Finance Arcade — Koshly V10{% endblock %}
+{% block crumb %}Finance Arcade{% endblock %}
+{% block content %}
+<section class="arcade-hero">
+  <div>
+    <span class="promo-pill"><i class="bi bi-controller"></i> Play • Learn • Level Up</span>
+    <h1 style="color:#fff;font-size:clamp(26px,3vw,34px);margin:10px 0 6px;">Finance Arcade</h1>
+    <p style="color:rgba(255,255,255,0.82);margin:0;max-width:56ch;">Safe-to-fail mini-games &amp; real-world scenarios inspired by joyful interactive playgrounds. Master budgeting, compounding, terms, and scam spotting in 2–3 minutes.</p>
+    <div class="arcade-stats">
+      <div class="arcade-stat-pill"><span>Level</span><strong id="arcadeLevel">Level 1</strong></div>
+      <div class="arcade-stat-pill"><span>Total XP</span><strong id="arcadeXp">0 XP</strong></div>
+      <div class="arcade-stat-pill"><span>Best Streak</span><strong id="arcadeStreak">0</strong></div>
+      <div class="arcade-stat-pill"><span>Played</span><strong id="arcadePlayed">0</strong></div>
+    </div>
+    <div style="margin-top:12px;max-width:340px;">
+      <div class="progress accent" style="background:rgba(255,255,255,0.18);"><i id="arcadeLevelBar" style="width:0%"></i></div>
+      <small id="arcadeLevelMeta" style="color:rgba(255,255,255,0.72);font-size:11px;display:block;margin-top:4px;">0 / 200 XP to Level 2</small>
+    </div>
+  </div>
+  <svg width="160" height="130" viewBox="0 0 160 130" fill="none" aria-hidden="true">
+    <circle cx="80" cy="65" r="54" fill="rgba(180,241,5,0.16)"/>
+    <rect x="30" y="42" width="100" height="58" rx="22" fill="#FFFFFF"/>
+    <circle cx="58" cy="71" r="9" fill="#072F1F"/>
+    <rect x="55" y="62" width="6" height="18" rx="2" fill="#B4F105"/>
+    <rect x="49" y="68" width="18" height="6" rx="2" fill="#B4F105"/>
+    <circle cx="102" cy="64" r="6" fill="#F97316"/>
+    <circle cx="114" cy="76" r="6" fill="#16A34A"/>
+    <circle cx="94" cy="78" r="5" fill="#0284C7"/>
+  </svg>
+</section>
+
+<section class="game-grid">
+  <button type="button" class="game-tile featured-tile active" data-game="wealth">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="game-tile-icon" style="background:linear-gradient(135deg,#051C12,#16A34A);width:54px;height:54px;font-size:24px;"><i class="bi bi-rocket-takeoff-fill"></i></div>
+      <div>
+        <span class="tag tag-accent" style="margin-bottom:4px;">Flagship · Inspired by "The Money Game"</span>
+        <h3 style="font-size:18px;">Wealth Run: Financial Freedom Edition</h3>
+        <p>Escape the Active Income wheel with Code/Media/Labor/Capital leverage, block ICU &amp; Layoff bosses with Shield &amp; Insurance Armor, parry Sirens, and hit 100% SWR Autonomy!</p>
+      </div>
+    </div>
+    <span class="btn-primary btn-sm"><i class="bi bi-play-fill"></i> Play Now</span>
+  </button>
+  <button type="button" class="game-tile" data-game="terms">
+    <div class="game-tile-icon" style="background:linear-gradient(135deg,#072F1F,#16A34A);"><i class="bi bi-lightning-charge-fill"></i></div>
+    <h3>Term Blitz</h3>
+    <p>Quick-fire finance vocabulary quiz with streaks &amp; plain-English takeaways.</p>
+  </button>
+  <button type="button" class="game-tile" data-game="budget">
+    <div class="game-tile-icon" style="background:linear-gradient(135deg,#D97706,#F97316);"><i class="bi bi-sliders"></i></div>
+    <h3>Budget Hero</h3>
+    <p>Divide a paycheck, brace for surprise life events, and protect your buffer.</p>
+  </button>
+  <button type="button" class="game-tile" data-game="compound">
+    <div class="game-tile-icon" style="background:linear-gradient(135deg,#0284C7,#2563EB);"><i class="bi bi-graph-up-arrow"></i></div>
+    <h3>Compound Quest</h3>
+    <p>Time-travel SIP simulator comparing Early Bird vs. Late Starter.</p>
+  </button>
+  <button type="button" class="game-tile" data-game="scam">
+    <div class="game-tile-icon" style="background:linear-gradient(135deg,#DC2626,#E11D48);"><i class="bi bi-shield-exclamation"></i></div>
+    <h3>Scam Detector</h3>
+    <p>Spot UPI phishing, BNPL debt traps, and impulse triggers before they bite.</p>
+  </button>
+</section>
+
+<section class="arcade-stage" id="arcadeStage"></section>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head"><div><h2>Badge Shelf</h2><p class="muted">Unlocked locally as you complete rounds and master skills.</p></div></div>
+  <div class="badge-shelf" id="badgeShelf"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.arcade();</script>{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Family Hub &amp; Splits — Koshly V10{% endblock %}
+{% block crumb %}Family &amp; Splits{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>SHARED FINANCE &amp; IOUs</p>
+    <h1>Family, friends &amp; bill splits.</h1>
+    <p class="muted">Track shared bills, auto-calculate minimal settlements, manage informal loans with relatives, and never miss a bill or renewal.</p>
+  </div>
+  <div class="card-inline-upi" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+    <label style="min-width:210px;">Your UPI ID (saved locally)<input id="famUpiId" type="text" placeholder="e.g. name@okaxis"></label>
+    <button type="button" class="btn-secondary" id="saveUpiBtn" style="height:40px;"><i class="bi bi-bookmark-check"></i> Save UPI</button>
+    <label class="btn-secondary" style="height:40px;position:relative;cursor:pointer;"><i class="bi bi-qr-code"></i> Upload QR<input id="upiQrInput" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;"></label>
+  </div>
+</section>
+
+<section class="panel hidden" id="upiQrCard" style="margin-bottom:16px;">
+  <div class="panel-head">
+    <div><h2><i class="bi bi-qr-code-scan"></i> Your Saved UPI QR</h2><p class="muted" id="upiQrMeta">Saved privately inside IndexedDB (and included in encrypted .eavault backups).</p></div>
+    <button type="button" class="btn-danger btn-sm" id="removeUpiQrBtn">Remove QR</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+    <img id="upiQrImg" alt="Saved UPI QR Code" style="width:170px;height:170px;object-fit:contain;border-radius:14px;border:1px solid var(--border);background:#fff;padding:6px;">
+    <div>
+      <strong id="upiSavedIdLabel" style="font-size:16px;">—</strong>
+      <p class="muted" style="max-width:44ch;margin-top:4px;">Show this real QR from your bank/GPay/PhonePe app to friends or family when settling splits. Copy ID or tap UPI Pay links below.</p>
+      <button type="button" class="btn-primary btn-sm" id="copyUpiIdBtn" style="margin-top:10px;"><i class="bi bi-clipboard"></i> Copy UPI ID</button>
+    </div>
+  </div>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card featured"><span class="metric-label">Active Group Splits</span><strong class="metric-value money-val" id="famSplitsTotal">₹0</strong><small>Unsettled shared bills</small></article>
+  <article class="metric-card"><span class="metric-label">Others Owe You</span><strong class="metric-value money-val text-success" id="famLent">₹0</strong><small>Pending IOUs lent</small></article>
+  <article class="metric-card"><span class="metric-label">You Owe Others</span><strong class="metric-value money-val text-danger" id="famBorrowed">₹0</strong><small>Pending IOUs borrowed</small></article>
+  <article class="metric-card"><span class="metric-label">Open Reminders</span><strong class="metric-value" id="famRemindersCount">0</strong><small>Bills, EMIs &amp; renewals</small></article>
+</section>
+
+<section class="panel" style="margin-bottom:16px;">
+  <div class="panel-head"><div><h2>Smart Settlements</h2><p class="muted">Minimum transfers needed to settle all open group bills. Adding your UPI ID enables one-tap launch in GPay/PhonePe/Paytm (your app never holds funds).</p></div></div>
+  <div id="settlementList" class="stack"></div>
+</section>
+
+<section class="two-column">
+  <article class="panel">
+    <div class="panel-head"><div><h2>Split a Shared Bill</h2><p class="muted">Divide dinner, trips, or household costs equally.</p></div></div>
+    <form id="splitForm" class="expense-form">
+      <label>Bill title<input id="splitTitle" type="text" required placeholder="e.g. Family dinner, Trip fuel"></label>
+      <div class="form-row">
+        <label>Total amount<input id="splitAmount" type="number" min="1" step="any" required placeholder="3600"></label>
+        <label>Paid by<input id="splitPaidBy" type="text" required placeholder="You"></label>
+      </div>
+      <label>Participants (comma-separated)<input id="splitPeople" type="text" required placeholder="You, Mom, Dad, Sister"></label>
+      <button type="submit" class="btn-primary full">Add Shared Bill</button>
+    </form>
+    <div id="splitList" class="stack" style="margin-top:16px;"></div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h2>Lending &amp; Borrowing (IOUs)</h2><p class="muted">Private record of money lent to or borrowed from friends &amp; relatives.</p></div></div>
+    <form id="iouForm" class="expense-form">
+      <div class="form-row">
+        <label>Person<input id="iouPerson" type="text" required placeholder="e.g. Rohan, Uncle"></label>
+        <label>Direction<select id="iouDirection"><option value="lent">They owe me (Lent)</option><option value="borrowed">I owe them (Borrowed)</option></select></label>
+      </div>
+      <div class="form-row">
+        <label>Amount<input id="iouAmount" type="number" min="1" step="any" required placeholder="2500"></label>
+        <label>Due date<input id="iouDue" type="date"></label>
+      </div>
+      <label>Notes<input id="iouNotes" type="text" placeholder="Optional — reason or promise"></label>
+      <button type="submit" class="btn-primary full">Save IOU</button>
+    </form>
+    <div id="iouList" class="stack" style="margin-top:16px;"></div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>Bills, EMIs &amp; Renewal Reminders</h2><p class="muted">Mark paid to automatically log the expense in your Transactions ledger.</p></div></div>
+  <form id="reminderForm" class="form-row" style="grid-template-columns:1.5fr 1fr 1fr 1fr auto;align-items:end;margin-bottom:16px;">
+    <label>Reminder<input id="remTitle" type="text" required placeholder="e.g. Health Insurance, Broadband"></label>
+    <label>Amount<input id="remAmount" type="number" min="0" step="any" placeholder="999"></label>
+    <label>Due Date<input id="remDue" type="date"></label>
+    <label>Cadence<select id="remCadence"><option>monthly</option><option>quarterly</option><option>yearly</option><option>once</option></select></label>
+    <button type="submit" class="btn-primary" style="height:40px;">Add</button>
+  </form>
+  <div id="reminderList" class="stack"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.family();</script>{% endblock %}

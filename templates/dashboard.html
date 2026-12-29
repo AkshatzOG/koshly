@@ -1,1 +1,145 @@
-{% extends 'base.html' %}{% block title %}Dashboard — Expense Analyzer V5{% endblock %}{% block crumb %}Dashboard{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">V5 • FINANCE INTELLIGENCE</p><h1>Your money, explained.</h1><p class="muted">Track cash flow, understand behavior and act on useful signals.</p></div></section><section class="metric-grid"><article class="metric-card"><span>All-time spent</span><strong id="metricTotal">₹0</strong><small id="metricCount">0 transactions</small></article><article class="metric-card"><span>This month</span><strong id="metricMonth">₹0</strong><small>expense outflow</small></article><article class="metric-card"><span>Net cash flow</span><strong id="metricNet">₹0</strong><small>income − expenses</small></article><article class="metric-card"><span>Savings rate</span><strong id="metricSavings">0%</strong><small>this month</small></article></section><section class="dashboard-grid"><article class="panel chart-panel"><div class="panel-head"><div><h2>Spending trend</h2><p class="muted">Daily expense outflow for the current month.</p></div></div><div class="chart-wrap"><canvas id="trendChart"></canvas></div></article><article class="panel chart-panel"><div class="panel-head"><div><h2>Category mix</h2><p class="muted">Where your expense money is going.</p></div></div><div class="chart-wrap"><canvas id="categoryChart"></canvas></div><div id="categoryLegend" class="legend"></div></article></section><section class="dashboard-grid lower"><article class="panel"><div class="panel-head"><div><h2>Budget health</h2><p class="muted">Monthly category limits.</p></div><a href="/budgets">Manage</a></div><div id="budgetPreview" class="stack"></div></article><article class="panel"><div class="panel-head"><div><h2>Smart insights</h2><p class="muted">Explainable recommendations from your data.</p></div><a href="/insights">View all</a></div><div id="insightPreview" class="stack"></div></article></section>{% endblock %}{% block scripts %}<script>window.EA.dashboard();</script>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Dashboard — Koshly V10{% endblock %}
+{% block crumb %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>V6 • COMMAND CENTER</p>
+    <h1>Your money, clarified.</h1>
+    <p class="muted">Track spending, grow net worth, protect backups, and sharpen money instincts.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span class="tag tag-accent"><i class="bi bi-cpu"></i> <span id="engineBadge">Local Zero-Network</span></span>
+    <a class="btn-secondary btn-sm" href="/arcade"><i class="bi bi-controller"></i> Play Finance Arcade</a>
+  </div>
+</section>
+
+<section class="welcome-banner hidden" id="welcomeBanner">
+  <div>
+    <span class="promo-pill"><i class="bi bi-stars"></i> First Launch</span>
+    <h2 style="margin-top:8px;">Ready to explore your personal money workspace?</h2>
+    <p>Start fresh by adding your first transaction, or load a rich sample dataset across Dashboard, Goals, and Portfolio to test every chart immediately.</p>
+    <div class="welcome-actions">
+      <button type="button" class="btn-accent" id="loadWelcomeDemo"><i class="bi bi-rocket-takeoff-fill"></i> Explore with Sample Data</button>
+      <a class="btn-secondary" href="/transactions?add=1" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.22);">Add My Own Transaction</a>
+    </div>
+  </div>
+  <svg class="welcome-art" viewBox="0 0 160 130" fill="none" aria-hidden="true">
+    <rect x="14" y="28" width="132" height="84" rx="18" fill="rgba(255,255,255,0.1)"/>
+    <rect x="30" y="68" width="18" height="30" rx="5" fill="#B4F105"/>
+    <rect x="58" y="54" width="18" height="44" rx="5" fill="#4ADE80"/>
+    <rect x="86" y="42" width="18" height="56" rx="5" fill="#B4F105"/>
+    <rect x="114" y="22" width="18" height="76" rx="5" fill="#FFFFFF"/>
+    <circle cx="123" cy="14" r="6" fill="#B4F105"/>
+  </svg>
+</section>
+
+<section class="quick-actions" aria-label="Quick actions">
+  <a href="/transactions?add=1" class="qa-pill primary"><i class="bi bi-plus-circle-fill"></i> Add Expense / Income</a>
+  <a href="/family" class="qa-pill"><i class="bi bi-people-fill"></i> Split Bill</a>
+  <a href="/import" class="qa-pill"><i class="bi bi-cloud-arrow-up-fill"></i> Import Statement</a>
+  <a href="/forecast" class="qa-pill"><i class="bi bi-cloud-sun-fill"></i> Weather Radar</a>
+  <a href="/news" class="qa-pill"><i class="bi bi-newspaper"></i> Today's News</a>
+  <a href="/notifications" class="qa-pill"><i class="bi bi-bell-fill"></i> Alerts</a>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card featured">
+    <div class="metric-top"><span class="metric-label">Net Worth / Cash</span><div class="metric-icon"><i class="bi bi-safe2-fill"></i></div></div>
+    <strong class="metric-value money-val" id="metricNetWorth">₹0</strong>
+    <small id="metricNetWorthSub">Assets minus liabilities</small>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">This Month Spend</span><div class="metric-icon"><i class="bi bi-credit-card"></i></div></div>
+    <strong class="metric-value money-val" id="metricMonth">₹0</strong>
+    <small id="metricMonthSub">0 expenses</small>
+    <div class="metric-spark" id="sparkMonth"></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">Monthly Net Flow</span><div class="metric-icon"><i class="bi bi-graph-up"></i></div></div>
+    <strong class="metric-value money-val" id="metricNet">₹0</strong>
+    <small id="metricNetSub">Income − expenses</small>
+    <div class="metric-spark" id="sparkNet"></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">Savings Rate</span><div class="metric-icon"><i class="bi bi-piggy-bank-fill"></i></div></div>
+    <strong class="metric-value" id="metricSavings">0%</strong>
+    <small id="metricHealthSub">Health Score: —</small>
+  </article>
+</section>
+
+<section class="spark-grid">
+  <div class="spark-main">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Income vs. Expenses</h2>
+          <p class="muted">Monthly cash movement across your last 6 active months.</p>
+        </div>
+        <a href="/analytics">Deep dive →</a>
+      </div>
+      <div id="revenueChart" class="chart-box tall"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Recent Transactions</h2>
+          <p class="muted">Latest activity across your local IndexedDB ledger.</p>
+        </div>
+        <a href="/transactions">View all →</a>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Description</th><th>Category</th><th class="num">Amount</th></tr></thead>
+          <tbody id="recentTxTable"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Smart Signals</h2>
+          <p class="muted">Explainable alerts &amp; suggestions from your spending data.</p>
+        </div>
+        <a href="/insights">Health Score →</a>
+      </div>
+      <div id="insightPreview" class="insight-list"></div>
+    </article>
+  </div>
+
+  <aside class="spark-rail">
+    <article class="panel">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div><h2>Category Mix</h2><p class="muted">Where this month goes.</p></div>
+      </div>
+      <div id="categoryDonut" class="chart-box compact"></div>
+      <div id="categoryLegend" class="legend-grid"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div><h2>Budget Health</h2><p class="muted">Top category limits.</p></div>
+        <a href="/budgets">Manage</a>
+      </div>
+      <div id="budgetPreview" class="stack"></div>
+    </article>
+
+    <div class="promo-card">
+      <svg class="promo-bg" viewBox="0 0 100 100" fill="none">
+        <g transform="translate(50,50)">
+          <rect x="-7" y="-44" width="14" height="88" rx="7" fill="#B4F105"/>
+          <rect x="-7" y="-44" width="14" height="88" rx="7" fill="#B4F105" transform="rotate(60)"/>
+          <rect x="-7" y="-44" width="14" height="88" rx="7" fill="#B4F105" transform="rotate(120)"/>
+        </g>
+      </svg>
+      <span class="promo-pill"><i class="bi bi-controller"></i> Finance Arcade</span>
+      <h3>Learn money skills by playing.</h3>
+      <p>Try Term Blitz, Budget Hero, Compound Quest, and Scam Detector — earn XP &amp; badges right inside your app.</p>
+      <a class="btn-accent btn-sm" href="/arcade">Launch Arcade →</a>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.dashboard();</script>{% endblock %}

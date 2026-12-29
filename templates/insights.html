@@ -1,1 +1,36 @@
-{% extends 'base.html' %}{% block title %}Smart Insights — Expense Analyzer{% endblock %}{% block crumb %}Smart Insights{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">INTELLIGENCE</p><h1>Turn transactions into decisions.</h1><p class="muted">Rule-based recommendations built from your actual spending patterns.</p></div></section><section class="insights-layout"><article class="panel"><div class="panel-head"><div><h2>Alerts</h2><p class="muted">Things worth checking now.</p></div></div><div id="alertsList" class="insight-list"></div></article><article class="panel"><div class="panel-head"><div><h2>Recommendations</h2><p class="muted">Practical ways to improve your spending.</p></div></div><div id="fullInsights" class="insight-list"></div></article></section>{% endblock %}{% block scripts %}<script>window.EA.insights();</script>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Smart Insights — Koshly V10{% endblock %}
+{% block crumb %}Smart Insights{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>EXPLAINABLE INTELLIGENCE</p>
+    <h1>Turn transactions into decisions.</h1>
+    <p class="muted">Transparent, deterministic rules power every score and alert — zero black-box guesses.</p>
+  </div>
+</section>
+
+<section class="panel" style="margin-bottom:16px;">
+  <div class="panel-head"><div><h2>Financial Health Score</h2><p class="muted">Composite 0–100 score across savings rate, budget discipline, duplicate hygiene, and recurring balance.</p></div></div>
+  <div class="health-layout">
+    <div id="healthGauge"></div>
+    <div id="healthBreakdown" class="stack"></div>
+  </div>
+</section>
+
+<section class="insights-layout">
+  <article class="panel"><div class="panel-head"><div><h2>Active Alerts</h2><p class="muted">Things worth checking now.</p></div></div><div id="alertsList" class="insight-list"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Recommendations</h2><p class="muted">Practical actions based on your data.</p></div></div><div id="fullInsights" class="insight-list"></div></article>
+</section>
+
+<section class="panel" style="background:linear-gradient(135deg,var(--surface),var(--surface-2));">
+  <div class="panel-head" style="margin-bottom:0;">
+    <div>
+      <span class="tag tag-accent"><i class="bi bi-cpu"></i> Optional AI Agent Layer (Roadmap)</span>
+      <h2 style="margin-top:8px;">Ready for Google Antigravity SDK</h2>
+      <p class="muted" style="max-width:70ch;">Today's categorization and insights run 100% deterministically with zero external LLM calls. When you're ready to add conversational coaching or smarter merchant parsing, you can plug in an optional agent using <code>LocalAgentConfig</code> (Gemini API) or on-device <code>LiteRTAgentConfig</code> to preserve local-first privacy.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.insights();</script>{% endblock %}

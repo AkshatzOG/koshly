@@ -1,1 +1,168 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Expense Analyzer V5{% endblock %}</title><meta name="description" content="Expense Analyzer V5 — Personal Finance Intelligence"><meta name="theme-color" content="#111827"><link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body><div class="app-shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brand-mark">₹</div><div><strong>Expense Analyzer</strong><span>V5 • Finance Intelligence</span></div></div><nav class="nav"><div class="nav-label">Workspace</div><a class="nav-link {% if page=='dashboard' %}active{% endif %}" href="/">⌂ <span>Dashboard</span></a><a class="nav-link {% if page=='transactions' %}active{% endif %}" href="/transactions">↕ <span>Transactions</span></a><a class="nav-link {% if page=='analytics' %}active{% endif %}" href="/analytics">◒ <span>Analytics</span></a><a class="nav-link {% if page=='budgets' %}active{% endif %}" href="/budgets">▣ <span>Budgets</span></a><a class="nav-link {% if page=='goals' %}active{% endif %}" href="/goals">◎ <span>Savings Goals</span></a><a class="nav-link {% if page=='insights' %}active{% endif %}" href="/insights">✦ <span>Smart Insights</span></a><div class="nav-label nav-label-bottom">System</div><a class="nav-link {% if page=='settings' %}active{% endif %}" href="/settings">⚙ <span>Settings</span></a></nav><div class="privacy-card"><div class="privacy-icon">⌁</div><div><strong>Local-first V5</strong><p>IndexedDB + portable vault backup.</p></div></div></aside><main class="main"><header class="topbar"><button class="mobile-menu" id="mobileMenu" type="button">☰</button><div class="breadcrumbs"><span>Expense Analyzer</span><b>/</b><strong>{% block crumb %}Dashboard{% endblock %}</strong></div><div class="top-actions"><button class="icon-button" id="themeToggle" type="button">☾</button><a class="primary-button" href="/transactions?add=1">＋ Add transaction</a></div></header><div class="page">{% block content %}{% endblock %}</div></main></div><div class="toast" id="toast" role="status" aria-live="polite"></div><script src="{{ url_for('static', filename='script.js') }}"></script>{% block scripts %}{% endblock %}</body></html>
+<!doctype html>
+<html lang="en" data-theme="forest">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Koshly V12 — Personal Money OS{% endblock %}</title>
+  <meta name="description" content="Local-first, zero-knowledge E2E-encrypted personal money, family splits, live news, and learning workspace.">
+  <meta name="theme-color" content="#051C12">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='libs/bootstrap-icons/bootstrap-icons.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='libs/apexcharts/apexcharts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='libs/flatpickr/flatpickr.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>try{var t=localStorage.getItem('ea_theme'),m=localStorage.getItem('ea_mode');if(t)document.documentElement.dataset.theme=t;if(m)document.documentElement.dataset.mode=m;}catch(e){}</script>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="/" class="brand">
+        <div class="brand-mark"><i class="bi bi-asterisk"></i></div>
+        <div class="brand-copy">
+          <strong>Koshly</strong>
+          <span>V12 • Personal Money OS</span>
+        </div>
+      </a>
+
+      <div class="sidebar-scroll">
+        <!-- Group 1: Core daily banking -->
+        <div class="nav-section" data-nav-group="core">
+          <button type="button" class="nav-group-toggle"><span data-i18n="grp_core">Core</span><i class="bi bi-chevron-down"></i></button>
+          <div class="nav-group-links">
+            <a class="nav-link {% if page=='dashboard' %}active{% endif %}" href="/" title="Overview"><i class="bi bi-grid-1x2-fill"></i><span data-i18n="nav_overview">Overview</span></a>
+            <a class="nav-link {% if page=='transactions' %}active{% endif %}" href="/transactions" title="Transactions"><i class="bi bi-arrow-left-right"></i><span data-i18n="nav_tx">Transactions</span></a>
+            <a class="nav-link {% if page=='budgets' %}active{% endif %}" href="/budgets" title="Budgets"><i class="bi bi-wallet2"></i><span data-i18n="nav_budgets">Budgets</span></a>
+            <a class="nav-link {% if page=='goals' %}active{% endif %}" href="/goals" title="Savings Goals"><i class="bi bi-bullseye"></i><span data-i18n="nav_goals">Savings Goals</span></a>
+          </div>
+        </div>
+
+        <!-- Group 2: Wealth & Family -->
+        <div class="nav-section" data-nav-group="wealth">
+          <button type="button" class="nav-group-toggle"><span data-i18n="grp_wealth">Wealth &amp; Family</span><i class="bi bi-chevron-down"></i></button>
+          <div class="nav-group-links">
+            <a class="nav-link {% if page=='portfolio' %}active{% endif %}" href="/portfolio" title="Portfolio"><i class="bi bi-pie-chart-fill"></i><span data-i18n="nav_portfolio">Portfolio</span></a>
+            <a class="nav-link {% if page=='family' %}active{% endif %}" href="/family" title="Family & Splits"><i class="bi bi-people-fill"></i><span data-i18n="nav_family">Family &amp; Splits</span></a>
+            <a class="nav-link {% if page=='import' %}active{% endif %}" href="/import" title="Import Hub"><i class="bi bi-cloud-arrow-up-fill"></i><span data-i18n="nav_import">Import Hub</span></a>
+          </div>
+        </div>
+
+        <!-- Group 3: Plan & Insights -->
+        <div class="nav-section" data-nav-group="plan" data-default-collapsed="true">
+          <button type="button" class="nav-group-toggle"><span data-i18n="grp_plan">Plan &amp; Insights</span><i class="bi bi-chevron-down"></i></button>
+          <div class="nav-group-links">
+            <a class="nav-link {% if page=='analytics' %}active{% endif %}" href="/analytics" title="Analytics"><i class="bi bi-graph-up-arrow"></i><span data-i18n="nav_analytics">Analytics</span></a>
+            <a class="nav-link {% if page=='forecast' %}active{% endif %}" href="/forecast" title="Weather Radar"><i class="bi bi-cloud-sun-fill"></i><span data-i18n="nav_forecast">Weather Radar</span></a>
+            <a class="nav-link {% if page=='insights' %}active{% endif %}" href="/insights" title="Smart Insights"><i class="bi bi-stars"></i><span data-i18n="nav_insights">Smart Insights</span></a>
+          </div>
+        </div>
+
+        <!-- Group 4: Discover, Learn & Shield -->
+        <div class="nav-section" data-nav-group="discover" data-default-collapsed="true">
+          <button type="button" class="nav-group-toggle"><span data-i18n="grp_discover">Discover &amp; Tools</span><i class="bi bi-chevron-down"></i></button>
+          <div class="nav-group-links">
+            <a class="nav-link {% if page=='lab' %}active{% endif %}" href="/lab" title="Money Lab"><i class="bi bi-hourglass-split"></i><span data-i18n="nav_lab">Money Lab</span></a>
+            <a class="nav-link {% if page=='pulse' %}active{% endif %}" href="/pulse" title="Money Pulse"><i class="bi bi-activity"></i><span data-i18n="nav_pulse">Money Pulse</span></a>
+            <a class="nav-link {% if page=='news' %}active{% endif %}" href="/news" title="Live News"><i class="bi bi-newspaper"></i><span data-i18n="nav_news">Live News</span></a>
+            <a class="nav-link {% if page=='arcade' %}active{% endif %}" href="/arcade" title="Arcade"><i class="bi bi-controller"></i><span data-i18n="nav_arcade">Arcade</span><span class="nav-badge">Play</span></a>
+            <a class="nav-link {% if page=='shield' %}active{% endif %}" href="/shield" title="Scam Shield"><i class="bi bi-shield-exclamation"></i><span data-i18n="nav_shield">Scam Shield</span></a>
+          </div>
+        </div>
+
+        <!-- Group 5: System -->
+        <div class="nav-section" data-nav-group="system">
+          <button type="button" class="nav-group-toggle"><span data-i18n="grp_system">System</span><i class="bi bi-chevron-down"></i></button>
+          <div class="nav-group-links">
+            <a class="nav-link {% if page=='notifications' %}active{% endif %}" href="/notifications" title="Notifications"><i class="bi bi-bell-fill"></i><span data-i18n="nav_notifs">Notifications</span><span class="nav-badge hidden" id="navNotifBadge">0</span></a>
+            <a class="nav-link {% if page=='assistant' %}active{% endif %}" href="/assistant" title="Ask Koshly"><i class="bi bi-chat-dots-fill"></i><span data-i18n="nav_ask">Ask Koshly</span></a>
+            <a class="nav-link {% if page=='settings' %}active{% endif %}" href="/settings" title="Vault & Settings"><i class="bi bi-shield-lock-fill"></i><span data-i18n="nav_settings">Vault &amp; Settings</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-vault-card">
+        <div class="vault-dot"><i class="bi bi-lock-fill"></i></div>
+        <div class="vault-copy">
+          <strong>AES-256 Zero-Knowledge</strong>
+          <p>IndexedDB v6 + encrypted sync.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenu" type="button" aria-label="Open menu"><i class="bi bi-list"></i></button>
+          <button class="icon-btn desktop-collapse-btn" id="desktopCollapse" type="button" aria-label="Collapse sidebar" title="Toggle sidebar"><i class="bi bi-chevron-bar-left"></i></button>
+          <div class="breadcrumbs">
+            <span>Koshly</span>
+            <i class="bi bi-chevron-right" style="font-size:10px;"></i>
+            <strong>{% block crumb %}Overview{% endblock %}</strong>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="cmd-trigger" id="cmdTrigger" type="button" title="Command Palette or Quick-Log">
+            <i class="bi bi-search"></i><span>Search or log...</span><kbd>Ctrl K</kbd>
+          </button>
+          <div class="bell-wrap">
+            <button class="icon-btn" id="notifBellBtn" type="button" aria-label="Notifications" title="Notifications"><i class="bi bi-bell"></i></button>
+            <span class="bell-count hidden" id="bellCount">0</span>
+          </div>
+          <button class="icon-btn" id="lifeHoursToggle" type="button" aria-label="Life-Hours mode" title="Toggle ₹ ↔ Work Hours"><i class="bi bi-hourglass-split"></i></button>
+          <button class="icon-btn" id="privacyToggle" type="button" aria-label="Privacy mask" title="Hide balances"><i class="bi bi-eye"></i></button>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark theme" title="Toggle Forest / Obsidian"><i class="bi bi-moon-stars"></i></button>
+          <a class="btn-primary" href="/transactions?add=1"><i class="bi bi-plus-lg"></i><span class="add-btn-label">Add</span></a>
+        </div>
+      </header>
+
+      <main class="page">{% block content %}{% endblock %}</main>
+
+      <footer class="app-footer">
+        <div><strong>Koshly V12</strong> · Local-first money, family, news &amp; learning OS</div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <a href="/notifications">Alerts</a>
+          <a href="/news">News</a>
+          <a href="/arcade">Arcade</a>
+          <a href="/settings">Vault</a>
+          <span class="status-pill"><span class="status-dot"></span>Offline Ready</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Mobile Banking Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <a href="/" class="mb-link {% if page=='dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i><span>Home</span></a>
+    <a href="/transactions" class="mb-link {% if page=='transactions' %}active{% endif %}"><i class="bi bi-arrow-left-right"></i><span>Ledger</span></a>
+    <a href="/notifications" class="mb-link {% if page=='notifications' %}active{% endif %}"><i class="bi bi-bell-fill"></i><span>Alerts</span></a>
+    <a href="/arcade" class="mb-link {% if page=='arcade' %}active{% endif %}"><i class="bi bi-controller"></i><span>Arcade</span></a>
+    <button type="button" class="mb-link" id="mobileMoreBtn"><i class="bi bi-grid"></i><span>More</span></button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  {% if page != 'assistant' %}
+  <a href="/assistant" class="copilot-fab" title="Ask Koshly"><i class="bi bi-stars"></i><span>Ask Koshly</span></a>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='libs/apexcharts/apexcharts.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='libs/flatpickr/flatpickr.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/crypto.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/agent.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/locker.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/arcade.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/features.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/v9.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/v10.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ux.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

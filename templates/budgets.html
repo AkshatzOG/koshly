@@ -1,1 +1,24 @@
-{% extends 'base.html' %}{% block title %}Budgets — Expense Analyzer{% endblock %}{% block crumb %}Budgets{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">BUDGETS</p><h1>Give every category a limit.</h1><p class="muted">Set simple monthly budgets and let the analyzer flag pressure points.</p></div></section><section class="panel"><div class="panel-head"><div><h2>Monthly category budgets</h2><p class="muted">These limits power budget alerts and savings suggestions.</p></div><button class="primary-button" id="saveBudgets" type="button">Save budgets</button></div><div class="budget-editor" id="budgetEditor"></div></section><section class="budget-card-grid" id="budgetCards"></section>{% endblock %}{% block scripts %}<script>window.EA.budgets();</script>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Budgets — Koshly V10{% endblock %}
+{% block crumb %}Budgets{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>BUDGET DISCIPLINE</p>
+    <h1>Give every category a limit.</h1>
+    <p class="muted">Auto-suggest realistic limits from your last 90 days or tune them manually.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-secondary" id="suggestBudgets" type="button"><i class="bi bi-magic"></i> Auto-Suggest</button>
+    <button class="btn-primary" id="saveBudgets" type="button"><i class="bi bi-check2"></i> Save Budgets</button>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>Monthly Category Limits</h2><p class="muted">Powers real-time alerts and your Financial Health Score.</p></div></div>
+  <div class="budget-editor" id="budgetEditor"></div>
+</section>
+
+<section class="budget-card-grid" id="budgetCards"></section>
+{% endblock %}
+{% block scripts %}<script>window.EA.budgets();</script>{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Ask Koshly — Koshly V10{% endblock %}
+{% block crumb %}Ask Koshly{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>PRIVATE AI ASSISTANT</p>
+    <h1>Ask Koshly</h1>
+    <p class="muted">Ask questions about your spending, budgets, goals, net worth, family splits, or finance terms.</p>
+  </div>
+  <label class="check" style="background:var(--surface);padding:8px 14px;border-radius:99px;border:1px solid var(--border);">
+    <input id="copilotCloudToggle" type="checkbox"> Optional Cloud AI (if server key set)
+  </label>
+</section>
+
+<section class="panel chat-shell">
+  <div class="preset-row">
+    <button type="button" class="chip" data-prompt="spent 1000 on gta6">spent 1000 on gta6</button>
+    <button type="button" class="chip" data-prompt="received 60000 salary">received 60000 salary</button>
+    <button type="button" class="chip" data-prompt="set budget for 60000 salary">set budget for 60000 salary</button>
+    <button type="button" class="chip" data-prompt="create goal laptop 80000">create goal laptop 80000</button>
+    <button type="button" class="chip" data-prompt="Rahul owes me 500 for dinner">Rahul owes me 500</button>
+    <button type="button" class="chip" data-prompt="what is SWR?">What is SWR?</button>
+    <button type="button" class="chip" data-prompt="Summarize this month">Summarize month</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <form id="chatForm" class="chat-input-row">
+    <input id="chatInput" type="text" placeholder="Ask anything about your money..." autocomplete="off" required>
+    <button type="submit" class="btn-primary"><i class="bi bi-send-fill"></i> Send</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.assistant();</script>{% endblock %}

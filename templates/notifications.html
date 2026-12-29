@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — Koshly V11{% endblock %}
+{% block crumb %}Notifications{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>SMART ALERTS &amp; REMINDERS</p>
+    <h1>Notifications</h1>
+    <p class="muted">End-of-month bank statement nudges, budget limit warnings, due bills, duplicates, Cool-Off decisions, and milestones.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn-secondary btn-sm" id="notifMarkAllBtn"><i class="bi bi-check2-all"></i> Mark all read</button>
+    <button type="button" class="btn-secondary btn-sm" id="notifResetBtn"><i class="bi bi-arrow-counterclockwise"></i> Restore dismissed</button>
+  </div>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card featured"><span class="metric-label">Active Alerts</span><strong class="metric-value" id="notifTotal">0</strong><small>generated live from your data</small></article>
+  <article class="metric-card"><span class="metric-label">Unread</span><strong class="metric-value" id="notifUnread">0</strong><small>waiting for your eye</small></article>
+  <article class="metric-card"><span class="metric-label">Urgent / Action</span><strong class="metric-value text-danger" id="notifUrgent">0</strong><small>limits, overdue, duplicates</small></article>
+  <article class="metric-card"><span class="metric-label">Month-End Statement</span><strong class="metric-value" id="notifMonthLeft">—</strong><small>until last day reminder</small></article>
+</section>
+
+<section class="spark-grid">
+  <div>
+    <div class="preset-row" style="margin-bottom:14px;">
+      <button type="button" class="chip active" data-notif-filter="all">All</button>
+      <button type="button" class="chip" data-notif-filter="unread">Unread</button>
+      <button type="button" class="chip" data-notif-filter="action">Action Needed</button>
+      <button type="button" class="chip" data-notif-filter="bills">Limits &amp; Bills</button>
+      <button type="button" class="chip" data-notif-filter="milestones">Milestones</button>
+    </div>
+    <div id="notifFeed" class="stack"></div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head"><div><h2>Alert Preferences</h2><p class="muted">Control what shows up here.</p></div></div>
+    <div class="stack" style="gap:10px;">
+      <label class="check"><input type="checkbox" id="pref_monthlyStatement"> Last-day statement upload reminder</label>
+      <label class="check"><input type="checkbox" id="pref_budgetAlerts"> Budget limit &amp; duplicate alerts</label>
+      <label class="check"><input type="checkbox" id="pref_billReminders"> Bill, EMI &amp; IOU due alerts</label>
+      <label class="check"><input type="checkbox" id="pref_cooloffAlerts"> Cool-Off timer finished alerts</label>
+      <label class="check"><input type="checkbox" id="pref_goalMilestones"> Goal milestone celebrations</label>
+      <label class="check"><input type="checkbox" id="pref_securityNudges"> Backup &amp; vault hygiene nudges</label>
+      <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
+      <label class="check"><input type="checkbox" id="pref_previewEndOfMonth"> <strong>Preview</strong> end-of-month reminder now</label>
+      <button type="button" class="btn-secondary full" id="browserNotifyBtn"><i class="bi bi-bell"></i> Enable Browser Alerts</button>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.notifications();</script>{% endblock %}

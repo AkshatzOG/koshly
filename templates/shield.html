@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Scam Firewall &amp; Subscriptions — Koshly V10{% endblock %}
+{% block crumb %}Scam Firewall{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>CYBERSECURITY × FINANCE</p>
+    <h1>Shield &amp; Vampire Hunter</h1>
+    <p class="muted">Scan suspicious UPI/SMS messages locally before tapping, expose recurring subscription bleed, and protect your whole family.</p>
+  </div>
+  <span class="tag tag-accent"><i class="bi bi-shield-lock-fill"></i> 100% Local Scan (zero data sent)</span>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card featured"><span class="metric-label">Annual Recurring Bleed</span><strong class="metric-value money-val" id="vampAnnual">₹0</strong><small>marked recurring × 12</small></article>
+  <article class="metric-card"><span class="metric-label">5-Year Opp. Cost @10%</span><strong class="metric-value money-val text-danger" id="vamp5Yr">₹0</strong><small>if invested instead</small></article>
+  <article class="metric-card"><span class="metric-label">Recurring Items</span><strong class="metric-value" id="vampCount">0</strong><small>active unique merchants</small></article>
+  <article class="metric-card"><span class="metric-label">Family Safety Ready</span><strong class="metric-value text-success" id="safetyPct">0%</strong><small>checklist score</small></article>
+</section>
+
+<section class="two-column">
+  <article class="panel">
+    <div class="panel-head"><div><h2><i class="bi bi-shield-exclamation"></i> UPI / SMS Scam Firewall</h2><p class="muted">Paste any suspicious SMS, WhatsApp forward, or payment link to score common scam red flags instantly.</p></div></div>
+    <textarea id="scamInput" rows="5" placeholder="e.g. URGENT: Your KYC is suspended! Click bit.ly/xyz and enter your UPI PIN to receive your ₹12,500 refund within 24 hours."></textarea>
+    <button type="button" class="btn-primary full" id="scamScanBtn" style="margin-top:10px;"><i class="bi bi-radar"></i> Scan Message for Fraud Signals</button>
+    <div id="scamResult"></div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h2><i class="bi bi-bandaid-fill"></i> Subscription Vampire Hunter</h2><p class="muted">Every active recurring expense translated into annual cost.</p></div></div>
+    <div id="vampireList" class="stack"></div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2><i class="bi bi-people-fill"></i> Family Cyber &amp; Money Safety Checklist</h2><p class="muted">Walk through these 6 essentials with parents, friends, and relatives.</p></div></div>
+  <div id="safetyChecklist" class="two-column" style="margin-bottom:0;gap:10px;"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.shield();</script>{% endblock %}

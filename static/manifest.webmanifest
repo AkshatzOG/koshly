@@ -1,9 +1,17 @@
 {
-  "name": "Expense Analyzer V5.2",
-  "short_name": "Expense Analyzer",
+  "name": "Koshly V10 — Personal Money OS",
+  "short_name": "Koshly",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#111827",
-  "description": "Local-first personal finance intelligence dashboard"
+  "background_color": "#F4F6F5",
+  "theme_color": "#051C12",
+  "description": "Local-first, zero-knowledge E2E-encrypted personal money, family splits, live news, and learning arcade.",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

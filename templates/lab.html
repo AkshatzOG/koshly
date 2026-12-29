@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Money Lab — Koshly V10{% endblock %}
+{% block crumb %}Money Lab{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>TIME ECONOMICS • NEUROSCIENCE • CHESS</p>
+    <h1>Money Lab</h1>
+    <p class="muted">See purchases in literal hours of your life, freeze impulse temptations for 48 hours, and crush loan interest traps.</p>
+  </div>
+</section>
+
+<section class="two-column">
+  <article class="panel">
+    <div class="panel-head"><div><h2><i class="bi bi-hourglass-split"></i> Life-Hours Converter</h2><p class="muted">Convert money into real work-hours of your life (and save your rate to toggle ⏳ globally across every page!).</p></div></div>
+    <div class="expense-form">
+      <div class="form-row">
+        <label>Monthly Income<input id="lhIncome" type="number" min="1" step="1000" value="80000"></label>
+        <label>Work Hours / Week<input id="lhHours" type="number" min="1" max="100" value="40"></label>
+      </div>
+      <label>Item / Purchase Price to Test<input id="lhPrice" type="number" min="0" step="100" value="60000"></label>
+      <div class="goal-stats" style="margin:6px 0;">
+        <div><span>Your True Wage</span><strong id="lhRate">—</strong></div>
+        <div><span>Cost in Life Hours</span><strong id="lhLifeHrs" class="text-danger">—</strong></div>
+        <div><span>Full Workdays (8h)</span><strong id="lhWorkDays">—</strong></div>
+        <div><span>10-Yr Opp. Cost @10%</span><strong id="lhOppCost" class="text-success">—</strong></div>
+      </div>
+      <button type="button" class="btn-primary full" id="lhSaveRateBtn"><i class="bi bi-check2-circle"></i> Save My Hourly Rate for Global ⏳ Toggle</button>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <div><h2><i class="bi bi-snow"></i> 48-Hour Cool-Off Vault</h2><p class="muted">Freeze tempting buys before clicking Checkout. Beat FOMO and bank the win.</p></div>
+      <span class="tag tag-success">Saved: <span id="coolSavedTotal">₹0</span></span>
+    </div>
+    <form id="coolForm" class="form-row" style="grid-template-columns:1.5fr 1fr 0.7fr auto;align-items:end;margin-bottom:14px;">
+      <label>Temptation<input id="coolTitle" type="text" required placeholder="e.g. New Sneakers"></label>
+      <label>Price<input id="coolPrice" type="number" min="1" step="any" required placeholder="4999"></label>
+      <label>Hours<input id="coolHours" type="number" min="1" max="720" value="48"></label>
+      <button type="submit" class="btn-accent" style="height:40px;">Freeze</button>
+    </form>
+    <div id="coolList" class="stack"></div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2><i class="bi bi-diagram-2-fill"></i> Loan Prepayment Chess Visualizer</h2><p class="muted">See how paying a little extra each month shaves years and lakhs off home, car, or education loans.</p></div></div>
+  <div class="dashboard-grid" style="margin-bottom:0;align-items:center;">
+    <div class="expense-form">
+      <div class="form-row">
+        <label>Loan Principal<input id="loanAmt" type="number" min="10000" step="50000" value="2500000"></label>
+        <label>Annual Interest %<input id="loanRate" type="number" min="1" max="30" step="0.1" value="8.5"></label>
+      </div>
+      <div class="form-row">
+        <label>Tenure (Years)<input id="loanYears" type="number" min="1" max="40" value="20"></label>
+        <label>Extra Prepayment / Mo<input id="loanExtra" type="number" min="0" step="1000" value="5000"></label>
+      </div>
+      <div class="goal-stats" style="margin:6px 0 0;">
+        <div><span>Standard Monthly EMI</span><strong id="loanEmi">—</strong></div>
+        <div><span>Base Total Interest</span><strong id="loanTotalInt" class="text-danger">—</strong></div>
+        <div><span>Interest Saved!</span><strong id="loanIntSaved" class="text-success">—</strong></div>
+        <div><span>Time Shaved Off</span><strong id="loanTimeSaved" class="text-success">—</strong></div>
+      </div>
+    </div>
+    <div id="loanChart" class="chart-box"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.lab();</script>{% endblock %}

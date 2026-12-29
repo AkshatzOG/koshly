@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Portfolio &amp; Net Worth — Koshly V10{% endblock %}
+{% block crumb %}Portfolio{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>PORTFOLIO &amp; NET WORTH</p>
+    <h1>Track everything you own and owe.</h1>
+    <p class="muted">Local, manual-entry holdings across stocks, mutual funds, FDs, gold, crypto, cash, and liabilities — included in your encrypted vault.</p>
+  </div>
+  <span class="tag tag-accent"><i class="bi bi-shield-lock"></i> Manual local values (no third-party ticker tracking)</span>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card featured">
+    <div class="metric-top"><span class="metric-label">Net Worth</span><div class="metric-icon"><i class="bi bi-gem"></i></div></div>
+    <strong class="metric-value portfolio-val" id="pfNetWorth">₹0</strong>
+    <small>Total Assets − Liabilities</small>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">Total Assets</span><div class="metric-icon"><i class="bi bi-arrow-up-right-circle"></i></div></div>
+    <strong class="metric-value portfolio-val" id="pfAssets">₹0</strong>
+    <small>Invested + cash value</small>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">Liabilities</span><div class="metric-icon"><i class="bi bi-arrow-down-right-circle"></i></div></div>
+    <strong class="metric-value portfolio-val" id="pfLiabilities">₹0</strong>
+    <small>Loans, EMIs, card balances</small>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-label">Unrealized P&amp;L <button type="button" class="gloss-pill" data-tip="unrealized p&l">?</button></span><div class="metric-icon"><i class="bi bi-bar-chart-line"></i></div></div>
+    <strong class="metric-value portfolio-val" id="pfPnl">₹0</strong>
+    <small id="pfPnlSub">vs cost basis</small>
+  </article>
+</section>
+
+<section class="portfolio-split">
+  <article class="panel">
+    <div class="panel-head"><div><h2 id="pfFormTitle">Add holding or liability</h2><p class="muted">Update current prices whenever you review your net worth.</p></div></div>
+    <form id="pfForm" class="expense-form">
+      <input type="hidden" id="pfEditId">
+      <div class="form-row">
+        <label>Name<input id="pfName" type="text" required maxlength="80" placeholder="e.g. Nifty 50 Index Fund"></label>
+        <label>Kind<select id="pfKind"><option value="asset">Asset (I own)</option><option value="liability">Liability (I owe)</option></select></label>
+      </div>
+      <div class="form-row">
+        <label>Asset / Debt Class<select id="pfClass"><option>Mutual Funds</option><option>Stocks</option><option>Fixed Deposit</option><option>Gold</option><option>Crypto</option><option>Cash</option><option>Real Estate</option><option>Bonds</option><option>Credit Card</option><option>Loan / EMI</option><option>Other</option></select></label>
+        <label>Quantity<input id="pfQty" type="number" min="0.0001" step="any" value="1" required></label>
+      </div>
+      <div class="form-row">
+        <label>Avg Buy / Original Price<input id="pfBuy" type="number" min="0" step="any" value="0"></label>
+        <label>Current Price / Balance<input id="pfCur" type="number" min="0" step="any" required placeholder="0"></label>
+      </div>
+      <label>Notes<input id="pfNotes" type="text" maxlength="120" placeholder="Optional — broker, maturity date, interest rate"></label>
+      <div class="form-actions">
+        <button class="btn-primary" id="pfSave" type="submit">Save holding</button>
+        <button class="btn-secondary hidden" id="pfCancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h2>Asset Allocation</h2><p class="muted">Diversification across classes.</p></div></div>
+    <div id="pfAllocation" class="chart-box"></div>
+    <div id="pfLegend" class="legend-grid"></div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h2>All Holdings &amp; Liabilities</h2><p class="muted">Assets are sorted by current value; liabilities appear below.</p></div></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Name</th><th>Class</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Value</th><th class="num">P&amp;L</th><th class="actions-col">Actions</th></tr></thead>
+      <tbody id="pfTable"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.portfolio();</script>{% endblock %}

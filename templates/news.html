@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Live Finance News — Koshly V10{% endblock %}
+{% block crumb %}Finance News{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>DAILY GLOBAL &amp; LOCAL BRIEF</p>
+    <h1>Finance News</h1>
+    <p class="muted" id="newsMeta">Updates daily by default from trusted global &amp; country-specific public business RSS feeds.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <select id="newsRegion" style="min-width:160px;">
+      <option value="IN">🇮🇳 India</option>
+      <option value="US">🇺🇸 United States</option>
+      <option value="GB">🇬🇧 United Kingdom</option>
+      <option value="EU">🇪🇺 Europe</option>
+      <option value="GLOBAL">🌍 Global</option>
+    </select>
+    <button type="button" class="btn-primary" id="newsRefreshBtn"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+  </div>
+</section>
+
+<div class="preset-row" style="margin-bottom:16px;">
+  <button type="button" class="chip active" data-news-topic="all">All Headlines</button>
+  <button type="button" class="chip" data-news-topic="markets">Markets</button>
+  <button type="button" class="chip" data-news-topic="economy">Economy &amp; Rates</button>
+  <button type="button" class="chip" data-news-topic="personal">Personal Finance &amp; Tax</button>
+  <button type="button" class="chip" data-news-topic="tech">Fintech, UPI &amp; Crypto</button>
+</div>
+
+<section class="news-grid" id="newsGrid"></section>
+
+<section class="panel" style="margin-top:18px;">
+  <div class="panel-head"><div><h2><i class="bi bi-bookmark-fill"></i> Saved Headlines</h2><p class="muted">Stored privately in this browser for later reading.</p></div></div>
+  <div id="savedNewsList" class="stack"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.EA.news();</script>{% endblock %}
