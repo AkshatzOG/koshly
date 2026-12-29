@@ -178,22 +178,24 @@ Latest verified benchmark (`analyzer.analyze_expenses`, pure Python stdlib):
 
 ---
 
-## 📱 Distributable Apps (Windows `.exe` &amp; Android `.apk`)
+## 📱 Distributable Apps (Windows `.exe`, macOS `.dmg`, Linux &amp; Android `.apk`)
 
-Koshly no longer relies on a shared hosted website — users can run it directly as a **local desktop `.exe`** or **offline-first Android `.apk`**:
+Koshly no longer relies on a shared hosted website — users can run it directly as a **native desktop app** or **offline-first Android `.apk`**:
 
-| Package | How It Works | Build Source |
+| Package | Runtime | How It Is Built |
 | --- | --- | --- |
-| **`Koshly-windows-x64.exe`** | Bundles the full Flask backend + UI via `PyInstaller` ([desktop_app.py](desktop_app.py)). Opens in a dedicated app window on `127.0.0.1` and stores vault data under `%LOCALAPPDATA%\Koshly\`. | GitHub Actions (`windows-latest`) |
-| **`Koshly-android-debug.apk`** | Exports all 22 pages + offline static assets via [build_mobile.py](build_mobile.py) and wraps them with **Capacitor Android**. Runs 100% locally offline with IndexedDB &amp; AES-256-GCM. | GitHub Actions (`ubuntu-latest`) |
-| **iOS (`.ipa`) / macOS / Linux** | Reuse `mobile_dist/` with Capacitor (iOS App Store, `$99/yr`) or **Tauri v2** (compact desktop app). | Future release |
+| **`Koshly-windows-x64.exe`** | **Native WebView2 window** via `pywebview` ([desktop_app.py](desktop_app.py)) — full local Flask backend on `127.0.0.1`, persistent storage in `%LOCALAPPDATA%\Koshly\` | GitHub Actions (`windows-latest`) |
+| **`Koshly-macos.dmg`** | **Native WKWebView `.app`** packaged as a macOS `.dmg` | GitHub Actions (`macos-latest`) |
+| **`Koshly-linux-x64.tar.gz`** | Standalone Linux desktop binary (uses `pywebview` / Chromium app fallback) | GitHub Actions (`ubuntu-latest`) |
+| **`Koshly-android-debug.apk`** | Offline-first **Capacitor Android** app with all 22 pages, IndexedDB, AES-256-GCM, and `android:allowBackup="false"` ([build_mobile.py](build_mobile.py)) | GitHub Actions (`ubuntu-latest`) |
+| **iOS (`.ipa`)** | Reuse `Koshly-offline-bundle` with Capacitor + Xcode on macOS (requires Apple Developer Program, `$99/yr`, for TestFlight/App Store) | Manual / Future release |
 
-### Build `.exe` &amp; `.apk` Automatically via GitHub Actions
-No Android Studio, Rust, or PyInstaller needed on your PC:
-1. Open the **Actions** tab on GitHub → select **Build Windows EXE &amp; Android APK** → click **Run workflow** (or push a tag like `git tag v12.1 && git push origin v12.1`).
-2. Download `Koshly-windows-x64.exe` and `Koshly-android-debug.apk` from the workflow **Artifacts** (or directly from the **Releases** page on tag pushes).
+### Build All Installers Automatically via GitHub Actions
+No Android Studio, Rust, Xcode, or PyInstaller needed on your PC:
+1. Open the **Actions** tab on GitHub → select **Build Desktop (Win/macOS/Linux) &amp; Android APK** → click **Run workflow** (or push a tag like `git tag v12.1 && git push origin v12.1`).
+2. Download the installers from the workflow **Artifacts** (or directly from the **Releases** page on tag pushes).
 
-> **Trust &amp; Signing Note:** Debug APKs and unsigned Windows EXEs may show SmartScreen or "Install unknown apps" prompts until signed with a release keystore (Android) or code-signing certificate (Windows). Publishing to Google Play (`$25` one-time) and Apple App Store (`$99/yr`) requires verified privacy disclosures (`/privacy`) and in-app account deletion.
+> **Trust &amp; Signing Note:** Unsigned desktop apps and debug APKs trigger OS warnings (Windows SmartScreen, macOS Gatekeeper, Android "Install unknown apps") until signed with a code-signing certificate / Apple Developer ID (`$99/yr`) / Android release keystore (Google Play `$25` one-time).
 
 ---
 

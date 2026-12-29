@@ -1,4 +1,4 @@
-name: Build Windows EXE & Android APK
+name: Build Desktop (Win/macOS/Linux) & Android APK
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-windows-exe:
-    name: Windows Desktop EXE
+    name: Windows Desktop EXE (Native WebView2)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,20 +20,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install Python dependencies & PyInstaller
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
+          pip install -r requirements-desktop.txt pyinstaller pillow
 
       - name: Run test suite
         run: python -m unittest tests/test_app.py -v
+
+      - name: Convert icon to Windows ICO
+        run: |
+          python -c "from PIL import Image; Image.open('static/icon-256.png').save('static/icon.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
 
       - name: Build Koshly-windows-x64.exe
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed `
             --name Koshly-windows-x64 `
+            --icon static/icon.ico `
             --add-data "templates;templates" `
             --add-data "static;static" `
+            --collect-all webview `
             desktop_app.py
 
       - name: Upload Windows EXE artifact
@@ -42,8 +48,75 @@ jobs:
           name: Koshly-windows-x64
           path: dist/Koshly-windows-x64.exe
 
+  build-macos-dmg:
+    name: macOS Desktop DMG (Native WKWebView)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-desktop.txt pyinstaller
+
+      - name: Build Koshly.app
+        run: |
+          pyinstaller --noconfirm --clean --windowed \
+            --name Koshly \
+            --add-data "templates:templates" \
+            --add-data "static:static" \
+            --collect-all webview \
+            desktop_app.py
+
+      - name: Package DMG installer
+        run: |
+          mkdir -p dmg_root
+          cp -R dist/Koshly.app dmg_root/
+          ln -s /Applications dmg_root/Applications
+          hdiutil create -volname "Koshly" -srcfolder dmg_root -ov -format UDZO Koshly-macos.dmg
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Koshly-macos-dmg
+          path: Koshly-macos.dmg
+
+  build-linux:
+    name: Linux Desktop Bundle (WebKitGTK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Koshly-linux-x64 archive
+        run: |
+          pyinstaller --noconfirm --clean --onefile \
+            --name Koshly-linux-x64 \
+            --add-data "templates:templates" \
+            --add-data "static:static" \
+            desktop_app.py
+          tar -czf Koshly-linux-x64.tar.gz -C dist Koshly-linux-x64
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Koshly-linux-x64
+          path: Koshly-linux-x64.tar.gz
+
   build-android-apk:
-    name: Android APK (Offline-First)
+    name: Android APK (Offline-First Capacitor)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,10 +134,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install Python dependencies & export offline bundle
+      - name: Export offline 22-page bundle
         run: |
           pip install -r requirements.txt
           python build_mobile.py
+
+      - name: Upload offline bundle (for iOS / Tauri)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Koshly-offline-bundle
+          path: mobile_dist
 
       - name: Initialize Capacitor Android wrapper
         run: |
@@ -72,6 +151,14 @@ jobs:
           npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0
           npx cap init "Koshly" "com.koshly.moneyos" --web-dir mobile_dist
           npx cap add android
+          # Disable automatic plaintext Android cloud backups of sensitive finance data
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml || true
+          # Copy crisp PNG launcher icons (legacy + adaptive)
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          cp static/icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+          cp static/icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
+          cp static/icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png || true
+          if [ -f android/app/src/main/res/values/ic_launcher_background.xml ]; then sed -i 's/#[0-9A-Fa-f]\{6\}/#051C12/g' android/app/src/main/res/values/ic_launcher_background.xml; fi
           npx cap sync android
 
       - name: Assemble debug APK
@@ -92,17 +179,19 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-windows-exe, build-android-apk]
+    needs: [build-windows-exe, build-macos-dmg, build-linux, build-android-apk]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
 
-      - name: Attach EXE and APK to GitHub Release
+      - name: Attach desktop & Android installers to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
             artifacts/Koshly-windows-x64/Koshly-windows-x64.exe
+            artifacts/Koshly-macos-dmg/Koshly-macos.dmg
+            artifacts/Koshly-linux-x64/Koshly-linux-x64.tar.gz
             artifacts/Koshly-android-apk/Koshly-android-debug.apk

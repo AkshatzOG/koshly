@@ -314,6 +314,9 @@ class FlaskAndSecurityTests(unittest.TestCase):
             self.assertIn('href="privacy.html"', home)
             self.assertNotIn('href="/static/', home)
             self.assertNotIn('url_for', home)
+            self.assertIn('mobile-offline.js', home)
+            self.assertTrue((out / 'static' / 'js' / 'mobile-offline.js').exists())
+            self.assertTrue((out / 'static' / 'icon-512.png').exists())
             # Ensure API endpoints inside JS were not rewritten
             v10_js = (out / 'static' / 'js' / 'v10.js').read_text(encoding='utf-8')
             self.assertIn('/api/news', v10_js)

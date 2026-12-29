@@ -1,8 +1,12 @@
-"""Standalone desktop launcher for Koshly (used by PyInstaller .exe builds).
+"""Standalone native desktop launcher for Koshly (Windows .exe, macOS .app, Linux).
 
 Starts the local Flask server strictly on 127.0.0.1 using an ephemeral port
-and opens Koshly in a dedicated app window (Edge/Chrome --app mode or pywebview).
-User vault data and secret key are stored under %LOCALAPPDATA%\\Koshly on Windows.
+and opens Koshly inside its own native OS window via pywebview (Edge WebView2
+on Windows, WKWebView on macOS, WebKitGTK on Linux) with persistent IndexedDB
+and localStorage inside the user's OS data directory.
+
+If pywebview (or WebKitGTK on Linux) is unavailable, it gracefully falls back
+to a dedicated Chromium/Edge --app window or default browser.
 """
 import os
 import shutil
@@ -12,7 +16,6 @@ import sys
 import threading
 import time
 import webbrowser
-from pathlib import Path
 
 from werkzeug.serving import make_server
 
@@ -67,19 +70,36 @@ def main():
     thread.start()
     _wait_for_server(port)
 
-    # Prefer pywebview if bundled for a pure native window
+    data_dir = vault.get_data_dir()
+    webview_dir = data_dir / 'webview_storage'
+    webview_dir.mkdir(parents=True, exist_ok=True)
+
+    # Primary: true native OS window via pywebview with persistent storage
     try:
         import webview  # type: ignore
-        webview.create_window('Koshly V12 — Personal Money OS', url, width=1280, height=840, min_size=(380, 600))
-        webview.start()
+
+        webview.create_window(
+            'Koshly V12 — Personal Money OS',
+            url,
+            width=1280,
+            height=840,
+            min_size=(390, 620),
+            text_select=True,
+        )
+        webview.start(
+            private_mode=False,
+            storage_path=str(webview_dir),
+            debug=False,
+        )
         server.shutdown()
         return
-    except ImportError:
+    except Exception:
+        # Fallback if pywebview or OS webview runtime is missing
         pass
 
     browser = _find_chromium_browser()
     if browser:
-        profile_dir = vault.get_data_dir() / 'browser_profile'
+        profile_dir = data_dir / 'browser_profile'
         profile_dir.mkdir(parents=True, exist_ok=True)
         proc = subprocess.Popen([
             browser,

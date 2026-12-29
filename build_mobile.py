@@ -3,8 +3,8 @@ for packaging as an Android APK / iOS IPA (via Capacitor) or Tauri desktop app.
 
 The exported bundle runs 100% locally offline inside WebView using IndexedDB,
 Web Crypto AES-256-GCM, all 8 themes, 8 languages, Arcade, UPI QR, etc.
-Server-only features (cloud sync, cached RSS news, optional Gemini proxy)
-gracefully stay optional when no backend server is configured.
+Injects mobile-offline.js ONLY into the exported copy so /api/* requests
+fail cleanly and instantly without noisy network errors inside native WebViews.
 """
 import re
 import shutil
@@ -42,6 +42,44 @@ OUT = ROOT / 'mobile_dist'
 
 _ROUTE_KEYS = sorted((r for r in ROUTES if r != '/'), key=len, reverse=True)
 
+_OFFLINE_SHIM_JS = """/* Injected only inside offline mobile/native WebView exports (build_mobile.py). */
+(function () {
+  window.KOSHLY_OFFLINE_APP = true;
+  if (typeof window.fetch !== 'function') return;
+  const origFetch = window.fetch.bind(window);
+  function jsonResp(body, status) {
+    return new Response(JSON.stringify(body), {
+      status: status || 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  window.fetch = function (input, init) {
+    const raw = typeof input === 'string' ? input : (input && input.url) || '';
+    let path = '';
+    try {
+      const u = new URL(raw, window.location.origin);
+      if (u.origin === window.location.origin) path = u.pathname;
+    } catch (_) {
+      path = raw;
+    }
+    if (!path.startsWith('/api/')) return origFetch(input, init);
+    if (path === '/api/auth/me') {
+      return Promise.resolve(jsonResp({ authenticated: false, user: null, vault: null, offline: true }, 200));
+    }
+    if (path === '/api/fx') {
+      return Promise.resolve(jsonResp({ live: false, base: 'INR', rates: {}, offline: true, message: 'Live FX requires an internet-connected Koshly server.' }, 200));
+    }
+    if (path === '/api/news') {
+      return Promise.resolve(jsonResp({ region: 'IN', topic: 'all', articles: [], offline: true, message: 'Live news feed requires a Koshly backend server.' }, 200));
+    }
+    if (path === '/api/assistant') {
+      return Promise.resolve(jsonResp({ configured: false, offline: true, message: 'Using private on-device Koshly Assistant.' }, 200));
+    }
+    return Promise.resolve(jsonResp({ error: 'Offline app mode — use encrypted .eavault backups or local engine.', offline: true }, 503));
+  };
+})();
+"""
+
 
 def _rewrite_html(html):
     # Static asset URLs -> relative
@@ -57,6 +95,13 @@ def _rewrite_html(html):
             html,
         )
     html = re.sub(r'href="/(\?[^"#]*|#[^"]*)?"', lambda m: f'href="index.html{m.group(1) or ""}"', html)
+
+    # Inject offline API shim before the first app script
+    shim_tag = '<script src="static/js/mobile-offline.js"></script>\n  '
+    if '<script src="static/libs/' in html:
+        html = html.replace('<script src="static/libs/', shim_tag + '<script src="static/libs/', 1)
+    elif '</body>' in html:
+        html = html.replace('</body>', shim_tag + '</body>', 1)
     return html
 
 
@@ -82,8 +127,13 @@ def build_mobile_bundle(output_dir=None):
     # Copy all offline static assets
     shutil.copytree(ROOT / 'static', dest / 'static')
 
+    # Write offline shim inside exported copy only
+    (dest / 'static' / 'js' / 'mobile-offline.js').write_text(_OFFLINE_SHIM_JS, encoding='utf-8')
+
     # Rewrite JS navigation strings inside the exported copy only
     for js_file in (dest / 'static' / 'js').glob('*.js'):
+        if js_file.name == 'mobile-offline.js':
+            continue
         content = js_file.read_text(encoding='utf-8')
         updated = _rewrite_js(content)
         if updated != content:
