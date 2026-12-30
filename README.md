@@ -7,16 +7,115 @@
 **Local-first, zero-knowledge E2E-encrypted personal money OS.**  
 Expense intelligence · 90-day weather radar · Family splits &amp; UPI QR · Live global FX &amp; news · Finance Arcade · Multi-language UI · Agentic assistant.
 
-[![Version](https://img.shields.io/badge/version-V12.0-B4F105?style=flat-square&labelColor=051C12)](https://github.com/AkshatzOG/koshly)
+[![Version](https://img.shields.io/badge/release-v12.1-B4F105?style=flat-square&labelColor=051C12)](https://github.com/AkshatzOG/koshly/releases/tag/v12.1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10B981?style=flat-square&labelColor=051C12)](LICENSE.md)
 [![Python](https://img.shields.io/badge/python-3.10+-38BDF8?style=flat-square&labelColor=051C12)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/flask-3.x-E2E8F0?style=flat-square&labelColor=051C12)](https://flask.palletsprojects.com/)
 [![Encryption](https://img.shields.io/badge/vault-AES--256--GCM-F59E0B?style=flat-square&labelColor=051C12)](SECURITY.md)
 [![Offline Ready](https://img.shields.io/badge/PWA-offline%20ready-2DD4BF?style=flat-square&labelColor=051C12)](static/manifest.webmanifest)
 
-[Features](#-complete-22-page-workspace) · [Architecture](#-architecture) · [Quick Start](#-quick-start) · [Security](#-security--zero-knowledge-model) · [Native App Roadmap](#-mobile--desktop-app-roadmap) · [Compliance](#-privacy-legal--country-guidelines)
+[⬇️ Download App](#-download--install-koshly-v121) · [Walkthrough](#-first-5-minutes-walkthrough) · [Features](#-complete-22-page-workspace) · [Architecture](#-architecture) · [Run From Source](#-quick-start) · [Security](#-security--zero-knowledge-model) · [Compliance](#-privacy-legal--country-guidelines)
 
 </div>
+
+---
+
+## ⬇️ Download & Install Koshly `v12.1`
+
+> **Release Page:** [github.com/AkshatzOG/koshly/releases/tag/v12.1](https://github.com/AkshatzOG/koshly/releases/tag/v12.1)
+
+| Platform | Direct Download | Size | SHA-256 Checksum |
+| --- | --- | ---: | --- |
+| **Windows (64-bit)** | [Koshly-windows-x64.exe](https://github.com/AkshatzOG/koshly/releases/download/v12.1/Koshly-windows-x64.exe) | `15.54 MB` | `b49f98a85f286780eace71121c47228e09a6456d89e035ad6c7de821a1e0fea5` |
+| **Android (APK)** | [Koshly-android-debug.apk](https://github.com/AkshatzOG/koshly/releases/download/v12.1/Koshly-android-debug.apk) | `4.66 MB` | `1caf1694287c904dd9c150b8d76cb0b34534b32dace15e414007a375cc376a9a` |
+| **Linux (64-bit)** | [Koshly-linux-x64.tar.gz](https://github.com/AkshatzOG/koshly/releases/download/v12.1/Koshly-linux-x64.tar.gz) | `27.25 MB` | `d7473200a7a760691fc7ffdc3276fbde319c99785fa475182e32ce3c58e22c03` |
+| **macOS &amp; iOS** | *Not bundled in `v12.1`* | — | See [macOS &amp; iOS status](#macos--ios-status) below |
+
+### 🪟 Windows Installation Walkthrough (`.exe`)
+No Python, browser tabs, or setup wizard required — Koshly runs in its **own native WebView2 desktop window** with the full local backend built in.
+
+1. **Download** [`Koshly-windows-x64.exe`](https://github.com/AkshatzOG/koshly/releases/download/v12.1/Koshly-windows-x64.exe) (15.54 MB) from the `v12.1` release.
+2. *(Optional — verify integrity)* Open PowerShell and confirm the hash matches the table above:
+   ```powershell
+   Get-FileHash "$HOME\Downloads\Koshly-windows-x64.exe" -Algorithm SHA256
+   ```
+3. **Move the file** to a permanent folder if you like (for example, `Documents\Apps\Koshly\`) and double-click it to launch.
+4. **If Windows SmartScreen appears** (*"Windows protected your PC"*):
+   - This is expected because `v12.1` is an **unsigned** open-source build without a paid code-signing certificate yet — it is **not** a virus.
+   - Click **More info** (small link under the message).
+   - Click **Run anyway**.
+   - *(Windows remembers your choice for that file, so it won't ask again next time.)*
+5. **Where your data is saved:** All local data (`webview_storage`, `vault.sqlite3`, `.secret_key`) is stored safely inside:
+   ```text
+   %LOCALAPPDATA%\Koshly\
+   ```
+6. **Updating:** Download the newer `.exe` and replace the old one — your data in `%LOCALAPPDATA%\Koshly\` stays intact.
+7. **Uninstalling:** Delete `Koshly-windows-x64.exe` (and optionally delete `%LOCALAPPDATA%\Koshly\` to wipe all local data permanently).
+
+> **Note:** On older Windows 10 PCs without Microsoft Edge WebView2 Runtime, Koshly automatically falls back to a dedicated Chromium/Edge app window.
+
+---
+
+### 🤖 Android Installation Walkthrough (`.apk`)
+A real installable **Capacitor Android** app containing all **22 pages** bundled locally inside the APK (`android:allowBackup="false"` so Android does **not** upload plaintext finance data to Google Drive).
+
+1. **Download** [`Koshly-android-debug.apk`](https://github.com/AkshatzOG/koshly/releases/download/v12.1/Koshly-android-debug.apk) (4.66 MB) directly on your Android phone.
+2. *(Optional — verify integrity)* Confirm the SHA-256 hash matches `1caf1694287c904dd9c150b8d76cb0b34534b32dace15e414007a375cc376a9a`.
+3. Tap the downloaded APK from your notification shade or **Files** app.
+4. **Allow installing unknown apps** (only because this APK is not on the Google Play Store yet):
+   - Tap **Settings** on the prompt → toggle **Allow from this source** ON → go back.
+5. Tap **Install**, then tap **Open** (you can now turn *Allow from this source* back OFF for safety).
+6. **What works inside the Android APK:**
+   - **100% offline:** Dashboard, Transactions, Budgets, Goals, Portfolio, Family Splits + saved UPI ID/QR, Analytics, Weather Radar, Smart Insights, Money Lab, Money Pulse, Scam Shield, Notifications, Finance Arcade, Themes, Languages, Local Assistant, and encrypted **`.eavault`** backup/restore.
+   - **Requires a backend server (optional):** Live FX rate proxy, cached Google News RSS, Zero-Knowledge cloud sync, and server-side Gemini AI proxy. Without a server, Koshly fails gracefully with zero fake rates or broken spinners.
+7. **Updating & Uninstalling:**
+   - Export an encrypted **`.eavault`** backup from **Vault &amp; Settings** first!
+   - Install the newer APK over the existing one (or uninstall to wipe local app storage).
+
+---
+
+### 🐧 Linux Installation Walkthrough (`.tar.gz`)
+1. **Download** [`Koshly-linux-x64.tar.gz`](https://github.com/AkshatzOG/koshly/releases/download/v12.1/Koshly-linux-x64.tar.gz) (27.25 MB).
+2. Extract, verify, and run:
+   ```bash
+   sha256sum Koshly-linux-x64.tar.gz
+   tar -xzf Koshly-linux-x64.tar.gz
+   chmod +x Koshly-linux-x64
+   ./Koshly-linux-x64
+   ```
+3. Local data is stored under `~/.local/share/Koshly/` (or `$XDG_DATA_HOME/Koshly`).
+
+---
+
+### macOS &amp; iOS Status
+- **macOS (`.dmg`):** GitHub's free `macos-latest` arm64 runner pool had no available capacity during the `v12.1` build, so no `.dmg` was attached to `v12.1`. You can run Koshly from source on macOS right now (`pip install -r requirements-desktop.txt && python desktop_app.py`), or trigger the workflow manually later from the **Actions** tab.
+- **iOS / iPadOS (`.ipa`):** Apple blocks direct `.ipa` sideloading for everyday users. Shipping an iPhone app requires a Mac with Xcode + an **Apple Developer Program (`$99/yr`)** account to distribute via TestFlight or the App Store using the exported `Koshly-offline-bundle` (`mobile_dist/`).
+
+---
+
+## 🧭 First 5 Minutes Walkthrough
+
+Once Koshly opens on Windows, Android, or Linux, follow this quick flow to set everything up safely:
+
+1. **Personalize (`Vault & Settings`):**
+   - Pick any of the **4 palettes × 2 modes** (Light &amp; Dark = 8 themes: *Forest Spark*, *Editorial Ivory*, *Mint Studio*, *Ocean Sapphire*).
+   - Select your **Language** (English, Hindi, Spanish, French, German, Portuguese, Japanese, or Arabic RTL) and **Display Currency** (`INR`, `USD`, `EUR`, `GBP`, `JPY`, `AED`, `SGD`, `CAD`, `AUD`, `CHF`, `BRL`, `ZAR`).
+2. **Add Your First Transactions (`Transactions` or `Ctrl+K`):**
+   - Click **+ Add** (or press `Ctrl+K` on desktop) and type naturally, e.g., `Swiggy dinner 420` or `Souled Store tshirt 1000`.
+   - Koshly auto-categorizes unseen brands, detects typos/income, and remembers any category fix you make via `customRules`.
+   - Have a bank statement? Jump to **Import Hub** (`/import`) to paste SMS alerts or map a CSV/TSV/JSON file.
+3. **Set Budgets &amp; Savings Goals (`Budgets` / `Goals`):**
+   - Use **Auto-Suggest** on Budgets (or ask `Ask Koshly`: *"set budget according to my salary"*), then create savings goals with target dates and ETA tracking.
+4. **Configure Family &amp; UPI QR (`Family & Splits`):**
+   - Add family/friends to split shared bills with minimal settlements, save your UPI ID, and upload your real UPI QR image locally.
+5. **Explore Safety, Forecast &amp; Learning Tools:**
+   - **Weather Radar** (`/forecast`) for 90-day cashflow &amp; crash-tests.
+   - **Scam Shield** (`/shield`) to check suspicious UPI/SMS messages locally.
+   - **Notifications** (`/notifications`) for end-of-month statement reminders and 80%/100% budget alerts.
+   - **Finance Arcade** (`/arcade`) to play *Wealth Run* and 4 other money-skill games.
+6. **Create Your Encrypted Backup (`Vault & Settings` → `E2E Encrypted Vault`):**
+   - Enter a strong **Vault Passphrase** (write it down safely — **lost passphrases cannot be recovered**).
+   - Click **Export `.eavault`** to save an **AES-256-GCM** encrypted backup file you can restore anytime on any device.
 
 ---
 
@@ -178,24 +277,23 @@ Latest verified benchmark (`analyzer.analyze_expenses`, pure Python stdlib):
 
 ---
 
-## 📱 Distributable Apps (Windows `.exe`, macOS `.dmg`, Linux &amp; Android `.apk`)
+## 🛠 How Installers Are Built (GitHub Actions)
 
-Koshly no longer relies on a shared hosted website — users can run it directly as a **native desktop app** or **offline-first Android `.apk`**:
+Koshly no longer relies on a shared hosted website — every installer is compiled cleanly from source via [`.github/workflows/build-apps.yml`](.github/workflows/build-apps.yml):
 
-| Package | Runtime | How It Is Built |
+| Package | Runtime | Runner |
 | --- | --- | --- |
-| **`Koshly-windows-x64.exe`** | **Native WebView2 window** via `pywebview` ([desktop_app.py](desktop_app.py)) — full local Flask backend on `127.0.0.1`, persistent storage in `%LOCALAPPDATA%\Koshly\` | GitHub Actions (`windows-latest`) |
-| **`Koshly-macos.dmg`** | **Native WKWebView `.app`** packaged as a macOS `.dmg` | GitHub Actions (`macos-latest`) |
-| **`Koshly-linux-x64.tar.gz`** | Standalone Linux desktop binary (uses `pywebview` / Chromium app fallback) | GitHub Actions (`ubuntu-latest`) |
-| **`Koshly-android-debug.apk`** | Offline-first **Capacitor Android** app with all 22 pages, IndexedDB, AES-256-GCM, and `android:allowBackup="false"` ([build_mobile.py](build_mobile.py)) | GitHub Actions (`ubuntu-latest`) |
-| **iOS (`.ipa`)** | Reuse `Koshly-offline-bundle` with Capacitor + Xcode on macOS (requires Apple Developer Program, `$99/yr`, for TestFlight/App Store) | Manual / Future release |
+| **`Koshly-windows-x64.exe`** | **Native WebView2 window** via `pywebview` ([desktop_app.py](desktop_app.py)) — full local Flask backend on `127.0.0.1`, persistent storage in `%LOCALAPPDATA%\Koshly\` | `windows-latest` |
+| **`Koshly-macos.dmg`** | **Native WKWebView `.app`** packaged as a macOS `.dmg` *(skips release blocking if runner pool is full)* | `macos-latest` |
+| **`Koshly-linux-x64.tar.gz`** | Standalone Linux desktop binary (uses `pywebview` / Chromium app fallback) | `ubuntu-latest` |
+| **`Koshly-android-debug.apk`** | Offline-first **Capacitor Android** app with all 22 pages, IndexedDB, AES-256-GCM, and `android:allowBackup="false"` ([build_mobile.py](build_mobile.py)) | `ubuntu-latest` |
 
-### Build All Installers Automatically via GitHub Actions
+### Trigger a Fresh Build
 No Android Studio, Rust, Xcode, or PyInstaller needed on your PC:
-1. Open the **Actions** tab on GitHub → select **Build Desktop (Win/macOS/Linux) &amp; Android APK** → click **Run workflow** (or push a tag like `git tag v12.1 && git push origin v12.1`).
-2. Download the installers from the workflow **Artifacts** (or directly from the **Releases** page on tag pushes).
+1. Open the **Actions** tab on GitHub → select **Build Desktop (Win/macOS/Linux) &amp; Android APK** → click **Run workflow** (or push a new tag like `git tag v12.2 && git push origin v12.2`).
+2. Download the installers from **Artifacts** or directly from the **Releases** page on tag pushes.
 
-> **Trust &amp; Signing Note:** Unsigned desktop apps and debug APKs trigger OS warnings (Windows SmartScreen, macOS Gatekeeper, Android "Install unknown apps") until signed with a code-signing certificate / Apple Developer ID (`$99/yr`) / Android release keystore (Google Play `$25` one-time).
+> **Trust &amp; Signing Note:** Unsigned desktop apps and debug APKs trigger OS warnings (Windows SmartScreen, macOS Gatekeeper, Android "Install unknown apps") until signed with a code-signing certificate / Microsoft Store submission / Apple Developer ID (`$99/yr`) / Android release keystore (Google Play `$25` one-time).
 
 ---
 
