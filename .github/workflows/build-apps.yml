@@ -210,7 +210,7 @@ jobs:
           ls -lh release_files/
 
       - name: Attach available installers to GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           fail_on_unmatched_files: false
