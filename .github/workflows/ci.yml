@@ -1,0 +1,61 @@
+name: CI — Unit Tests, E2E Playwright & Dependency Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unit-and-audit:
+    name: Python Tests & Outdated Package Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit & security test suite
+        run: python -m unittest tests/test_app.py -v
+
+      - name: Report outdated packages (non-blocking)
+        run: |
+          echo "### Outdated Python packages" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          pip list --outdated >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  e2e-playwright:
+    name: Playwright E2E UI Tests (All 22 Pages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python deps & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt playwright
+          playwright install --with-deps chromium
+
+      - name: Run E2E UI test suite
+        run: python tests/e2e_playwright.py
+
+      - name: Upload E2E screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-screenshots
+          path: e2e_screenshots/
+          if-no-files-found: ignore

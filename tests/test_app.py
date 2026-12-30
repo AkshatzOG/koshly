@@ -197,7 +197,7 @@ class FlaskAndSecurityTests(unittest.TestCase):
         home = self.client.get('/').get_data(as_text=True)
         for href in ('/privacy', '/terms', '/guidelines', '/security', 'LICENSE.md'):
             self.assertIn(href, home)
-        self.assertIn('IndexedDB v7', home)
+        self.assertIn('IndexedDB v8', home)
         guide = self.client.get('/guidelines').get_data(as_text=True)
         for law in ('DPDP Act 2023', 'GDPR', 'CCPA / CPRA', 'PIPEDA', 'PDPA', 'APPI', 'LGPD'):
             self.assertIn(law, guide)
@@ -320,6 +320,35 @@ class FlaskAndSecurityTests(unittest.TestCase):
             # Ensure API endpoints inside JS were not rewritten
             v10_js = (out / 'static' / 'js' / 'v10.js').read_text(encoding='utf-8')
             self.assertIn('/api/news', v10_js)
+
+    def test_pdf_statement_parser_and_upload_validation(self):
+        import io
+        import pdf_statement
+        sample = """HDFC Bank Statement of Account
+Account Number: XXXX1234
+Date Narration Chq/Ref Withdrawal Deposit Balance
+12/12/2026 UPI-SWIGGY-BANGALORE 450.00 12,550.00
+13/12/2026 NEFT CR ACME CORP SALARY 85,000.00 97,550.00
+15/12/2026 POS AMAZON INDIA 1,299.50 96,250.50
+Closing Balance 96,250.50
+"""
+        parsed = pdf_statement.parse_statement_text(sample)
+        self.assertEqual(parsed['bank'], 'HDFC Bank')
+        self.assertEqual(parsed['count'], 3)
+        self.assertEqual(parsed['rows'][0]['type'], 'expense')
+        self.assertAlmostEqual(parsed['rows'][0]['amount'], 450.00)
+        self.assertEqual(parsed['rows'][1]['type'], 'income')
+        self.assertAlmostEqual(parsed['rows'][1]['amount'], 85000.00)
+
+        # Reject non-PDF upload cleanly
+        bad = self.client.post('/api/import/pdf', data={'file': (io.BytesIO(b'not a pdf'), 'test.txt')}, content_type='multipart/form-data')
+        self.assertEqual(bad.status_code, 400)
+        bad_magic = self.client.post('/api/import/pdf', data={'file': (io.BytesIO(b'fake data'), 'stmt.pdf')}, content_type='multipart/form-data')
+        self.assertIn(bad_magic.status_code, (400, 503))
+
+    def test_offline_assets_includes_native_bridge(self):
+        with self.client.get('/static/js/native-bridge.js') as resp:
+            self.assertEqual(resp.status_code, 200)
 
 
 if __name__ == '__main__':

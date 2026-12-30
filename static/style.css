@@ -2743,3 +2743,54 @@ body.sidebar-minimized .nav-section.is-collapsed .nav-group-links { display: blo
   .site-footer { padding: 18px 14px 86px; }
   .footer-grid { grid-template-columns: 1fr; gap: 18px; }
 }
+
+/* Undo toast action + 30-day Trash Bin rows */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toast-undo-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.trash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+/* Security summary KPI cards + tablet bottom-nav footer clearance */
+.mini-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 18px;
+}
+.mini-kpi > span {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.mini-kpi > strong {
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--text);
+}
+.mini-kpi > small { font-size: 12px; }
+@media (max-width: 960px) {
+  .site-footer { padding-bottom: 96px; }
+}

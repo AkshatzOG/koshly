@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Portfolio &amp; Net Worth — Koshly V10{% endblock %}
+{% block title %}Portfolio &amp; Net Worth — Koshly V12{% endblock %}
 {% block crumb %}Portfolio{% endblock %}
 {% block content %}
 <section class="page-heading">
@@ -51,7 +51,10 @@
         <label>Avg Buy / Original Price<input id="pfBuy" type="number" min="0" step="any" value="0"></label>
         <label>Current Price / Balance<input id="pfCur" type="number" min="0" step="any" required placeholder="0"></label>
       </div>
-      <label>Notes<input id="pfNotes" type="text" maxlength="120" placeholder="Optional — broker, maturity date, interest rate"></label>
+      <div class="form-row">
+        <label>Holding Currency<select id="pfCurrency"><option value="INR">INR (₹)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="JPY">JPY (¥)</option><option value="AED">AED</option><option value="SGD">SGD (S$)</option><option value="CAD">CAD (C$)</option><option value="AUD">AUD (A$)</option><option value="CHF">CHF</option><option value="BRL">BRL (R$)</option><option value="ZAR">ZAR</option></select></label>
+        <label>Notes<input id="pfNotes" type="text" maxlength="120" placeholder="Optional — broker, maturity date, interest rate"></label>
+      </div>
       <div class="form-actions">
         <button class="btn-primary" id="pfSave" type="submit">Save holding</button>
         <button class="btn-secondary hidden" id="pfCancel" type="button">Cancel</button>
@@ -67,7 +70,7 @@
 </section>
 
 <section class="panel">
-  <div class="panel-head"><div><h2>All Holdings &amp; Liabilities</h2><p class="muted">Assets are sorted by current value; liabilities appear below.</p></div></div>
+  <div class="panel-head"><div><h2>All Holdings &amp; Liabilities</h2><p class="muted" id="pfFxNotice">Assets are sorted by current value; liabilities appear below.</p></div></div>
   <div class="table-scroll">
     <table>
       <thead><tr><th>Name</th><th>Class</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Value</th><th class="num">P&amp;L</th><th class="actions-col">Actions</th></tr></thead>

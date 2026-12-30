@@ -75,6 +75,9 @@ _OFFLINE_SHIM_JS = """/* Injected only inside offline mobile/native WebView expo
     if (path === '/api/assistant') {
       return Promise.resolve(jsonResp({ configured: false, offline: true, message: 'Using private on-device Koshly Assistant.' }, 200));
     }
+    if (path === '/api/import/pdf') {
+      return Promise.resolve(jsonResp({ error: 'Password-protected PDF parsing runs on the desktop app or web backend. Use CSV/SMS paste on offline Android.', offline: true }, 503));
+    }
     return Promise.resolve(jsonResp({ error: 'Offline app mode — use encrypted .eavault backups or local engine.', offline: true }, 503));
   };
 })();

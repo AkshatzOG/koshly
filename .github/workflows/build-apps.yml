@@ -146,10 +146,10 @@ jobs:
           name: Koshly-offline-bundle
           path: mobile_dist
 
-      - name: Initialize Capacitor Android wrapper
+      - name: Initialize Capacitor Android wrapper & native plugins
         run: |
           npm init -y
-          npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0
+          npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0 @capacitor/filesystem@^7.0.0 @capacitor/share@^7.0.0 @capacitor/camera@^7.0.0 @capgo/capacitor-native-biometric@^7.0.0
           npx cap init "Koshly" "com.koshly.moneyos" --web-dir mobile_dist
           npx cap add android
           # Disable automatic plaintext Android cloud backups of sensitive finance data
@@ -162,20 +162,36 @@ jobs:
           if [ -f android/app/src/main/res/values/ic_launcher_background.xml ]; then sed -i 's/#[0-9A-Fa-f]\{6\}/#051C12/g' android/app/src/main/res/values/ic_launcher_background.xml; fi
           npx cap sync android
 
-      - name: Assemble debug APK
+      - name: Assemble signed release APK (if keystore secrets set) or debug APK
         working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Rename APK output
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Koshly-android-debug.apk
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "Building SIGNED release APK..."
+            echo "$KEYSTORE_B64" | base64 -d > app/koshly-release.jks
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$(pwd)/app/koshly-release.jks" \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            rm -f app/koshly-release.jks
+            cp app/build/outputs/apk/release/app-release.apk ../Koshly-android-release.apk
+          else
+            echo "No keystore secrets found — building unsigned debug APK (see docs/ANDROID_SIGNING.md)."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../Koshly-android-debug.apk
+          fi
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Koshly-android-apk
-          path: Koshly-android-debug.apk
+          path: Koshly-android-*.apk
 
   publish-release:
     name: Publish GitHub Release

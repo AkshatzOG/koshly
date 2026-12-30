@@ -271,11 +271,17 @@ window.EA_FEATURES = (() => {
         render();
         C.toast(row.settled ? 'Marked settled!' : 'Reopened.');
       }
-      if (dl && confirm('Delete this entry?')) {
-        await C.idbDelete(C.STORES.family, dl.dataset.famDel);
-        C.state.family = C.state.family.filter((x) => x.id !== dl.dataset.famDel);
-        render();
-        C.toast('Deleted.');
+      if (dl && confirm('Move this entry to Trash Bin (recoverable for 30 days)?')) {
+        const victim = C.state.family.find((x) => x.id === dl.dataset.famDel);
+        if (victim) {
+          const entry = await C.softDelete(C.STORES.family, victim, victim.title || victim.person || 'Family entry');
+          render();
+          C.toastUndo('Moved to Trash Bin.', async () => {
+            if (entry) await C.restoreFromTrash(entry.id);
+            render();
+            C.toast('Entry restored.');
+          });
+        }
       }
       if (py) {
         const row = C.state.family.find((x) => x.id === py.dataset.remPay);
@@ -536,6 +542,47 @@ window.EA_FEATURES = (() => {
       }
       C.celebrate();
       $('mapperPanel').classList.add('hidden');
+    });
+
+    // Bank PDF Statement Parser (HDFC / ICICI / SBI / Axis / Kotak — password supported!)
+    let pdfRows = [];
+    $('pdfImportForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = $('pdfFileInput')?.files?.[0];
+      if (!file) return C.toast('Select a PDF statement first.');
+      const st = $('pdfStatus');
+      st.textContent = 'Parsing statement PDF in memory…';
+      $('commitPdfBtn').classList.add('hidden');
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('password', $('pdfPassword')?.value || '');
+      try {
+        const res = await fetch('/api/import/pdf', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not parse PDF.');
+        pdfRows = Array.isArray(data.rows) ? data.rows : [];
+        st.textContent = `${data.bank || 'PDF'} · ${data.count} transaction(s) found` + (data.warnings?.length ? ` · ${data.warnings.join(' ')}` : '');
+        renderPreview($('pdfPreview'), pdfRows, 'tx');
+        $('commitPdfBtn').classList.toggle('hidden', !pdfRows.length);
+      } catch (err) {
+        st.textContent = err.message;
+        $('pdfPreview').innerHTML = '';
+        C.toast(err.message);
+      }
+    });
+    $('commitPdfBtn')?.addEventListener('click', async () => {
+      const nowISO = new Date().toISOString();
+      for (const r of pdfRows) {
+        const rec = { ...r, id: C.uid(), notes: `Imported PDF (${r.source || 'Bank'})`, recurring: false, createdAt: nowISO, updatedAt: nowISO };
+        await C.idbPut(C.STORES.tx, rec);
+        C.state.transactions.push(rec);
+      }
+      C.celebrate();
+      C.toast(`Saved ${pdfRows.length} transaction(s) from PDF!`);
+      pdfRows = [];
+      $('commitPdfBtn').classList.add('hidden');
+      $('pdfPreview').innerHTML = '';
+      $('pdfPassword').value = '';
     });
 
     // Quick SMS / WhatsApp Paste Parser

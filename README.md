@@ -292,6 +292,9 @@ Koshly no longer relies on a shared hosted website — every installer is compil
 No Android Studio, Rust, Xcode, or PyInstaller needed on your PC:
 1. Open the **Actions** tab on GitHub → select **Build Desktop (Win/macOS/Linux) &amp; Android APK** → click **Run workflow** (or push a new tag like `git tag v12.2 && git push origin v12.2`).
 2. Download the installers from **Artifacts** or directly from the **Releases** page on tag pushes.
+3. For signed Android updates that install cleanly over older versions, follow **[docs/ANDROID_SIGNING.md](docs/ANDROID_SIGNING.md)** (4 GitHub Secrets + 2-backup keystore checklist).
+
+> **New in V12.2 (on `main`):** Password-protected bank PDF parser (`/api/import/pdf` via `pypdf` for HDFC/ICICI/SBI/Axis/Kotak), **30-day Trash Bin** with Undo toast (IndexedDB v8), **multi-currency Portfolio totals** using live cached FX rates, honest **Capacitor native bridge** (Biometric unlock, Camera QR, native Save/Share sheet), **Playwright E2E UI tests** in CI, and weekly **Dependabot** security updates.
 
 > **Trust &amp; Signing Note:** Unsigned desktop apps and debug APKs trigger OS warnings (Windows SmartScreen, macOS Gatekeeper, Android "Install unknown apps") until signed with a code-signing certificate / Microsoft Store submission / Apple Developer ID (`$99/yr`) / Android release keystore (Google Play `$25` one-time).
 

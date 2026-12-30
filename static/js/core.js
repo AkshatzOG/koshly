@@ -4,7 +4,8 @@
    ========================================================================= */
 window.EA_CORE = (() => {
   const DB = 'ExpenseAnalyzerV5';
-  const VER = 7; // Cleanly upgrades v3..v6 -> v7 adding AES-encrypted locker store
+  const VER = 8; // Upgrades v3..v7 -> v8 adding 30-day Trash Bin store
+  const TRASH_DAYS = 30;
   const STORES = {
     tx: 'transactions',
     settings: 'settings',
@@ -15,6 +16,7 @@ window.EA_CORE = (() => {
     family: 'family',
     cooloff: 'cooloff',
     locker: 'locker',
+    trash: 'trash',
   };
 
   const DEFAULT_BUDGETS = {
@@ -37,7 +39,7 @@ window.EA_CORE = (() => {
     Food: ['food', 'swiggy', 'zomato', 'restaurant', 'pizza', 'cafe', 'coffee', 'blinkit', 'zepto', 'instamart', 'bigbasket', 'dmart', 'grocery', 'groceries', 'lunch', 'dinner', 'breakfast', 'snack', 'bakery', 'tea', 'chai', 'starbucks', 'third wave', 'dominos', 'mcdonalds', 'kfc', 'burger', 'biryani', 'pasta', 'noodles', 'dessert', 'cake', 'thali', 'dosa', 'paratha', 'juice', 'ice cream', 'haldiram', 'chai point', 'milk', 'vegetables', 'fruits', 'meal', 'brunch'],
     Travel: ['uber', 'ola', 'rapido', 'indrive', 'blablacar', 'bus', 'train', 'irctc', 'redbus', 'makemytrip', 'goibibo', 'airbnb', 'oyo', 'hotel', 'petrol', 'fuel', 'flight', 'rickshaw', 'auto', 'metro', 'cab', 'taxi', 'diesel', 'toll', 'parking', 'fastag', 'ticket', 'trip', 'stay'],
     Shopping: ['amazon', 'flipkart', 'myntra', 'mall', 'shopping', 'ajio', 'meesho', 'souled store', 'the souled store', 'bewakoof', 'snitch', 'zara', 'h&m', 'uniqlo', 'nike', 'adidas', 'puma', 'nykaa', 'mamaearth', 'croma', 'reliance digital', 'vijay sales', 'decathlon', 'ikea', 'apple', 'clothes', 'clothing', 'electronics', 'shoes', 'sneakers', 'tshirt', 't-shirt', 'tee', 'shirt', 'jeans', 'hoodie', 'jacket', 'kurta', 'saree', 'dress', 'shorts', 'apparel', 'watch', 'bag', 'wallet', 'perfume', 'skincare', 'makeup', 'laptop', 'phone', 'mobile', 'earbuds', 'headphones', 'charger', 'keyboard', 'gadget', 'furniture', 'accessories', 'gift'],
-    Entertainment: ['movie', 'movies', 'netflix', 'spotify', 'game', 'gaming', 'prime', 'youtube', 'concert', 'cinema', 'hotstar', 'jiocinema', 'sonyliv', 'bookmyshow', 'theatre', 'event', 'playstation', 'steam', 'bowling'],
+    Entertainment: ['movie', 'movies', 'netflix', 'spotify', 'game', 'gaming', 'gta', 'gta6', 'gta 6', 'ps5', 'xbox', 'nintendo', 'valorant', 'minecraft', 'roblox', 'fortnite', 'fifa', 'cyberpunk', 'elden ring', 'dlc', 'prime', 'youtube', 'concert', 'cinema', 'hotstar', 'jiocinema', 'sonyliv', 'bookmyshow', 'theatre', 'event', 'playstation', 'steam', 'bowling'],
     Bills: ['bill', 'bills', 'electricity', 'rent', 'wifi', 'recharge', 'internet', 'broadband', 'jio', 'airtel', 'bsnl', 'insurance', 'water', 'gas', 'cylinder', 'maintenance', 'subscription', 'credit card', 'emi', 'tax', 'premium', 'utility', 'utilities'],
     Health: ['hospital', 'doctor', 'medicine', 'medicines', 'pharmacy', 'apollo', 'pharmeasy', '1mg', 'netmeds', 'practo', 'tablets', 'health', 'gym', 'cult', 'clinic', 'medical', 'fitness', 'dentist', 'dental', 'blood test', 'checkup', 'protein', 'supplement', 'salon', 'haircut'],
     Education: ['course', 'book', 'books', 'college', 'school', 'tuition', 'education', 'exam', 'workshop', 'udemy', 'coursera', 'physics wallah', 'notes', 'certification', 'notebook', 'stationery', 'fees'],
@@ -73,6 +75,9 @@ window.EA_CORE = (() => {
     portfolio: [],
     family: [],
     cooloff: [],
+    trash: [],
+    fxRates: null,
+    fxBase: 'INR',
     arcade: { ...DEFAULT_ARCADE },
     settings: {
       currency: 'INR',
@@ -118,6 +123,7 @@ window.EA_CORE = (() => {
         if (!db.objectStoreNames.contains(STORES.family)) db.createObjectStore(STORES.family, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(STORES.cooloff)) db.createObjectStore(STORES.cooloff, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(STORES.locker)) db.createObjectStore(STORES.locker, { keyPath: 'key' });
+        if (!db.objectStoreNames.contains(STORES.trash)) db.createObjectStore(STORES.trash, { keyPath: 'id' });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -210,12 +216,13 @@ window.EA_CORE = (() => {
   }
 
   async function loadState() {
-    const [txs, goals, portfolio, family, cooloff, settingsRows, budgetRows, arcadeRows] = await Promise.all([
+    const [txs, goals, portfolio, family, cooloff, trashRows, settingsRows, budgetRows, arcadeRows] = await Promise.all([
       idbAll(STORES.tx),
       idbAll(STORES.goals),
       idbAll(STORES.portfolio),
       idbAll(STORES.family),
       idbAll(STORES.cooloff),
+      idbAll(STORES.trash),
       idbAll(STORES.settings),
       idbAll(STORES.budgets),
       idbAll(STORES.arcade),
@@ -225,6 +232,17 @@ window.EA_CORE = (() => {
     state.portfolio = portfolio;
     state.family = family;
     state.cooloff = cooloff;
+    // Purge Trash Bin entries older than 30 days
+    const cutoff = Date.now() - TRASH_DAYS * 86400 * 1000;
+    const keepTrash = [];
+    for (const tr of trashRows) {
+      if ((Number(tr.deletedAtMs) || 0) < cutoff) {
+        idbDelete(STORES.trash, tr.id).catch(() => {});
+      } else {
+        keepTrash.push(tr);
+      }
+    }
+    state.trash = keepTrash.sort((a, b) => (b.deletedAtMs || 0) - (a.deletedAtMs || 0));
 
     const ss = settingsRows.find((x) => x.key === 'workspace');
     if (ss && ss.value) {
@@ -242,7 +260,92 @@ window.EA_CORE = (() => {
     const aa = arcadeRows.find((x) => x.key === 'progress');
     if (aa && aa.value) state.arcade = { ...DEFAULT_ARCADE, ...aa.value };
 
+    // Load cached real FX rates (never fabricated)
+    try {
+      const fxRaw = localStorage.getItem('koshly_fx_cache');
+      if (fxRaw) {
+        const fx = JSON.parse(fxRaw);
+        if (fx && fx.base && fx.rates && typeof fx.rates === 'object') {
+          state.fxBase = fx.base;
+          state.fxRates = fx.rates;
+        }
+      }
+    } catch {}
     state.loaded = true;
+  }
+
+  function setFxCache(base, rates) {
+    if (!base || !rates || typeof rates !== 'object') return;
+    state.fxBase = String(base).toUpperCase();
+    state.fxRates = rates;
+    try {
+      localStorage.setItem('koshly_fx_cache', JSON.stringify({ base: state.fxBase, rates, ts: Date.now() }));
+    } catch {}
+  }
+
+  // Honest currency conversion: returns { value, converted, missingRate }
+  function convertAmount(amount, fromCurrency) {
+    const val = Number(amount) || 0;
+    const target = (state.settings.currency || 'INR').toUpperCase();
+    const src = (fromCurrency || target).toUpperCase();
+    if (src === target) return { value: val, converted: false, missingRate: false };
+    const rates = state.fxRates;
+    if (rates) {
+      if (state.fxBase === target && rates[src]) {
+        return { value: val / Number(rates[src]), converted: true, missingRate: false };
+      }
+      if (state.fxBase === src && rates[target]) {
+        return { value: val * Number(rates[target]), converted: true, missingRate: false };
+      }
+      if (rates[src] && rates[target]) {
+        return { value: (val / Number(rates[src])) * Number(rates[target]), converted: true, missingRate: false };
+      }
+    }
+    return { value: val, converted: false, missingRate: true };
+  }
+
+  async function softDelete(store, item, label = '') {
+    if (!item || !item.id) return null;
+    const entry = {
+      id: `tr_${uid()}`,
+      store,
+      originalId: item.id,
+      label: label || item.description || item.name || item.title || store,
+      item,
+      deletedAtMs: Date.now(),
+      deletedAt: new Date().toISOString(),
+    };
+    await idbDelete(store, item.id);
+    await idbPut(STORES.trash, entry);
+    state.trash.unshift(entry);
+    if (store === STORES.tx) state.transactions = state.transactions.filter((x) => x.id !== item.id);
+    if (store === STORES.goals) state.goals = state.goals.filter((x) => x.id !== item.id);
+    if (store === STORES.portfolio) state.portfolio = state.portfolio.filter((x) => x.id !== item.id);
+    if (store === STORES.family) state.family = state.family.filter((x) => x.id !== item.id);
+    return entry;
+  }
+
+  async function restoreFromTrash(trashId) {
+    const entry = state.trash.find((x) => x.id === trashId);
+    if (!entry) return null;
+    await idbPut(entry.store, entry.item);
+    await idbDelete(STORES.trash, entry.id);
+    state.trash = state.trash.filter((x) => x.id !== trashId);
+    if (entry.store === STORES.tx) state.transactions.push(entry.item);
+    if (entry.store === STORES.goals) state.goals.push(entry.item);
+    if (entry.store === STORES.portfolio) state.portfolio.push(entry.item);
+    if (entry.store === STORES.family) state.family.push(entry.item);
+    return entry;
+  }
+
+  async function deleteTrashItem(trashId) {
+    await idbDelete(STORES.trash, trashId);
+    state.trash = state.trash.filter((x) => x.id !== trashId);
+  }
+
+  async function emptyTrash() {
+    await idbClear(STORES.trash);
+    state.trash = [];
   }
 
   async function persistSettings() {
@@ -332,6 +435,28 @@ window.EA_CORE = (() => {
     window.__eaToast = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
+  function toastUndo(msg, onUndo) {
+    const el = $('toast');
+    if (!el) return;
+    el.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo-btn';
+    btn.textContent = 'Undo';
+    btn.addEventListener('click', async () => {
+      el.classList.remove('show');
+      clearTimeout(window.__eaToast);
+      if (typeof onUndo === 'function') await onUndo();
+    });
+    el.appendChild(span);
+    el.appendChild(btn);
+    el.classList.add('show');
+    clearTimeout(window.__eaToast);
+    window.__eaToast = setTimeout(() => el.classList.remove('show'), 5500);
+  }
+
   // ------------------------------------------------------------------
   // Themes & Privacy Mask
   // ------------------------------------------------------------------
@@ -404,14 +529,22 @@ window.EA_CORE = (() => {
     }
     el.innerHTML = '';
     const apexMode = cssVar('--apex-mode', 'light') === 'dark' ? 'dark' : 'light';
+    const textColor = cssVar('--text', apexMode === 'dark' ? '#E8F0EC' : '#0B130F');
+    const mutedColor = cssVar('--muted', apexMode === 'dark' ? '#9CB0A6' : '#5F7268');
     const merged = {
       ...options,
+      theme: { mode: apexMode, ...(options.theme || {}) },
       chart: {
         fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         background: 'transparent',
+        foreColor: mutedColor,
         toolbar: { show: false },
         animations: { enabled: true, speed: 420 },
         ...options.chart,
+      },
+      legend: {
+        labels: { colors: textColor },
+        ...options.legend,
       },
       tooltip: {
         theme: apexMode,
@@ -797,13 +930,21 @@ window.EA_CORE = (() => {
     let assets = 0;
     let costBasis = 0;
     let liabilities = 0;
+    let unconvertedCount = 0;
+    const currencies = new Set();
     const byClass = {};
+    const targetCur = (state.settings.currency || 'INR').toUpperCase();
     for (const h of state.portfolio) {
+      const hCur = (h.currency || targetCur).toUpperCase();
+      currencies.add(hCur);
       const qty = Math.max(0, Number(h.quantity) || 0);
       const buy = Math.max(0, Number(h.buyPrice) || 0);
       const cur = Math.max(0, Number(h.currentPrice) || 0);
-      const val = qty * cur;
-      const cost = qty * buy;
+      const convVal = convertAmount(qty * cur, hCur);
+      const convCost = convertAmount(qty * buy, hCur);
+      if (convVal.missingRate) unconvertedCount++;
+      const val = convVal.value;
+      const cost = convCost.value;
       if (h.kind === 'liability') {
         liabilities += val;
       } else {
@@ -816,7 +957,17 @@ window.EA_CORE = (() => {
     const netWorth = assets - liabilities;
     const pnl = assets - costBasis;
     const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
-    return { assets, costBasis, liabilities, netWorth, pnl, pnlPct, byClass };
+    return {
+      assets,
+      costBasis,
+      liabilities,
+      netWorth,
+      pnl,
+      pnlPct,
+      byClass,
+      mixedCurrencies: currencies.size > 1,
+      unconvertedCount,
+    };
   }
 
   // ------------------------------------------------------------------
@@ -1114,6 +1265,7 @@ window.EA_CORE = (() => {
     });
 
     initCommandPalette();
+    window.EA_NATIVE?.checkBiometricLock?.();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -1150,6 +1302,13 @@ window.EA_CORE = (() => {
     esc,
     normText,
     toast,
+    toastUndo,
+    setFxCache,
+    convertAmount,
+    softDelete,
+    restoreFromTrash,
+    deleteTrashItem,
+    emptyTrash,
     cssVar,
     applyTheme,
     setTheme,

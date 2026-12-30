@@ -145,6 +145,8 @@ window.EA_PAGES = (() => {
                 size: '70%',
                 labels: {
                   show: true,
+                  name: { color: C.cssVar('--muted', '#5F7268') },
+                  value: { color: C.cssVar('--text', '#0B130F'), fontWeight: 800 },
                   total: {
                     show: true,
                     label: 'Month Spend',
@@ -325,11 +327,18 @@ window.EA_PAGES = (() => {
         cancel.classList.remove('hidden');
         scrollTo({ top: 0, behavior: 'smooth' });
       }
-      if (de && confirm('Delete this transaction?')) {
-        await C.idbDelete(C.STORES.tx, de.dataset.delete);
-        C.state.transactions = C.state.transactions.filter((x) => x.id !== de.dataset.delete);
-        render();
-        C.toast('Transaction deleted.');
+      if (de && confirm('Move this transaction to Trash Bin (recoverable for 30 days)?')) {
+        const victim = C.state.transactions.find((x) => x.id === de.dataset.delete);
+        if (victim) {
+          const entry = await C.softDelete(C.STORES.tx, victim, `${victim.description} (${C.money(victim.amount)})`);
+          if (edit.value === victim.id) resetForm();
+          render();
+          C.toastUndo('Moved to Trash Bin.', async () => {
+            if (entry) await C.restoreFromTrash(entry.id);
+            render();
+            C.toast('Transaction restored.');
+          });
+        }
       }
     });
 
@@ -798,12 +807,15 @@ window.EA_PAGES = (() => {
       }
       if (de) {
         const g = C.state.goals.find((x) => x.id === de.dataset.goalDelete);
-        if (g && confirm(`Delete "${g.name}"?`)) {
-          await C.idbDelete(C.STORES.goals, g.id);
-          C.state.goals = C.state.goals.filter((x) => x.id !== g.id);
+        if (g && confirm(`Move "${g.name}" to Trash Bin (recoverable for 30 days)?`)) {
+          const entry = await C.softDelete(C.STORES.goals, g, g.name);
           if (editId.value === g.id) resetForm();
           render();
-          C.toast('Goal deleted.');
+          C.toastUndo('Goal moved to Trash Bin.', async () => {
+            if (entry) await C.restoreFromTrash(entry.id);
+            render();
+            C.toast('Goal restored.');
+          });
         }
       }
       if (ad) addContribution(ad.dataset.id, ad.dataset.goalAdd);
@@ -830,6 +842,7 @@ window.EA_PAGES = (() => {
       form.reset();
       editId.value = '';
       $('pfQty').value = '1';
+      if ($('pfCurrency')) $('pfCurrency').value = C.state.settings.currency || 'INR';
       $('pfFormTitle').textContent = 'Add holding or liability';
       $('pfSave').textContent = 'Save holding';
       $('pfCancel').classList.add('hidden');
@@ -843,6 +856,16 @@ window.EA_PAGES = (() => {
       $('pfPnl').textContent = `${totals.pnl >= 0 ? '+' : ''}${C.money(totals.pnl)}`;
       $('pfPnl').className = totals.pnl >= 0 ? 'metric-value text-success' : 'metric-value text-danger';
       $('pfPnlSub').textContent = `${totals.pnlPct >= 0 ? '+' : ''}${totals.pnlPct.toFixed(1)}% vs cost basis`;
+      const fxNote = $('pfFxNotice');
+      if (fxNote) {
+        if (totals.unconvertedCount > 0) {
+          fxNote.textContent = `⚠ ${totals.unconvertedCount} mixed-currency holding(s) have no cached live FX rate yet — refresh FX in Settings for accurate totals.`;
+        } else if (totals.mixedCurrencies) {
+          fxNote.textContent = `Multi-currency totals converted to ${C.state.settings.currency} using cached live FX rates.`;
+        } else {
+          fxNote.textContent = 'Assets are sorted by current value; liabilities appear below.';
+        }
+      }
 
       const pal = C.chartPalette();
       const classes = Object.entries(totals.byClass);
@@ -864,18 +887,22 @@ window.EA_PAGES = (() => {
       }
 
       const rows = [...C.state.portfolio].sort((a, b) => (a.kind === b.kind ? (b.quantity * b.currentPrice) - (a.quantity * a.currentPrice) : a.kind === 'asset' ? -1 : 1));
+      const baseCur = (C.state.settings.currency || 'INR').toUpperCase();
       $('pfTable').innerHTML = rows.length ? rows.map((h) => {
+        const hCur = (h.currency || baseCur).toUpperCase();
+        const conv = C.convertAmount(Number(h.quantity) * Number(h.currentPrice), hCur);
         const val = Number(h.quantity) * Number(h.currentPrice);
         const cost = Number(h.quantity) * Number(h.buyPrice);
         const pnl = val - cost;
         const pct = cost > 0 ? (pnl / cost) * 100 : 0;
+        const curBadge = hCur !== baseCur ? ` <span class="tag">${C.esc(hCur)}${conv.missingRate ? ' ⚠' : ''}</span>` : '';
         return `
           <tr>
-            <td><strong>${C.esc(h.name)}</strong>${h.notes ? `<small class="muted block">${C.esc(h.notes)}</small>` : ''}</td>
+            <td><strong>${C.esc(h.name)}</strong>${curBadge}${h.notes ? `<small class="muted block">${C.esc(h.notes)}</small>` : ''}</td>
             <td><span class="tag ${h.kind === 'liability' ? 'tag-danger' : 'tag-accent'}">${C.esc(h.assetClass)}</span></td>
             <td class="num">${Number(h.quantity)}</td>
             <td class="num portfolio-val">${C.money(h.currentPrice)}</td>
-            <td class="num portfolio-val"><strong>${h.kind === 'liability' ? '−' : ''}${C.money(val)}</strong></td>
+            <td class="num portfolio-val"><strong>${h.kind === 'liability' ? '−' : ''}${C.money(conv.value)}</strong></td>
             <td class="num ${h.kind === 'liability' ? 'muted' : (pnl >= 0 ? 'type-income' : 'type-expense')}">${h.kind === 'liability' ? 'Debt' : `${pnl >= 0 ? '+' : ''}${pct.toFixed(1)}%`}</td>
             <td class="actions-col"><div class="row-actions"><button type="button" data-pf-edit="${C.esc(h.id)}">Edit</button><button type="button" class="del" data-pf-del="${C.esc(h.id)}">Delete</button></div></td>
           </tr>`;
@@ -897,6 +924,7 @@ window.EA_PAGES = (() => {
         quantity: qty,
         buyPrice: buy,
         currentPrice: cur,
+        currency: $('pfCurrency') ? $('pfCurrency').value : (C.state.settings.currency || 'INR'),
         notes: $('pfNotes').value.trim(),
         updatedAt: new Date().toISOString(),
       };
@@ -918,14 +946,22 @@ window.EA_PAGES = (() => {
         if (!h) return;
         editId.value = h.id; $('pfName').value = h.name; $('pfKind').value = h.kind; $('pfClass').value = h.assetClass;
         $('pfQty').value = h.quantity; $('pfBuy').value = h.buyPrice; $('pfCur').value = h.currentPrice; $('pfNotes').value = h.notes || '';
+        if ($('pfCurrency')) $('pfCurrency').value = h.currency || C.state.settings.currency || 'INR';
         $('pfFormTitle').textContent = 'Edit holding'; $('pfSave').textContent = 'Update holding'; $('pfCancel').classList.remove('hidden');
         scrollTo({ top: 0, behavior: 'smooth' });
       }
-      if (de && confirm('Remove this holding from your portfolio?')) {
-        await C.idbDelete(C.STORES.portfolio, de.dataset.pfDel);
-        C.state.portfolio = C.state.portfolio.filter((x) => x.id !== de.dataset.pfDel);
-        render();
-        C.toast('Holding removed.');
+      if (de && confirm('Move this holding to Trash Bin (recoverable for 30 days)?')) {
+        const victim = C.state.portfolio.find((x) => x.id === de.dataset.pfDel);
+        if (victim) {
+          const entry = await C.softDelete(C.STORES.portfolio, victim, victim.name);
+          if (editId.value === victim.id) resetForm();
+          render();
+          C.toastUndo('Holding moved to Trash Bin.', async () => {
+            if (entry) await C.restoreFromTrash(entry.id);
+            render();
+            C.toast('Holding restored.');
+          });
+        }
       }
     });
 
@@ -1010,7 +1046,12 @@ window.EA_PAGES = (() => {
       $('passStrength').textContent = s.label;
     });
 
-    const download = (name, text, mime) => {
+    const download = async (name, text, mime) => {
+      if (window.EA_NATIVE?.exportFile) {
+        const res = await window.EA_NATIVE.exportFile(name, text, mime);
+        if (!res.ok && !res.cancelled) C.toast(`Save error: ${res.error}`);
+        return;
+      }
       const url = URL.createObjectURL(new Blob([text], { type: mime }));
       const a = document.createElement('a');
       a.href = url; a.download = name; a.click();
@@ -1132,16 +1173,101 @@ window.EA_PAGES = (() => {
 
     $('loadDemo').addEventListener('click', () => C.loadDemoDataset({ force: false }));
     $('clearAll').addEventListener('click', async () => {
-      if (!confirm('Delete ALL local transactions, budgets, goals, portfolio, family, arcade XP, and settings?')) return;
+      if (!confirm('Delete ALL local transactions, budgets, goals, portfolio, family, trash, arcade XP, and settings?')) return;
       await Promise.all(Object.values(C.STORES).map((s) => C.idbClear(s)));
-      C.state.transactions = []; C.state.goals = []; C.state.portfolio = []; C.state.family = []; C.state.arcade = { ...C.DEFAULT_ARCADE };
+      C.state.transactions = []; C.state.goals = []; C.state.portfolio = []; C.state.family = []; C.state.trash = []; C.state.arcade = { ...C.DEFAULT_ARCADE };
       C.state.budgets = { ...C.DEFAULT_BUDGETS };
-      C.state.settings = { currency: 'INR', appearance: 'forest', privacyMasked: false, engine: 'local', passcodeHash: '' };
-      C.applyTheme('forest');
+      C.state.settings = {
+        currency: 'INR',
+        appearance: 'forest',
+        colorMode: 'light',
+        privacyMasked: false,
+        lifeHoursMode: false,
+        hourlyRate: 500,
+        engine: 'local',
+        passcodeHash: '',
+      };
+      C.applyTheme('forest', 'light');
       syncSwatches();
       syncLockLabel();
+      renderTrash();
       C.toast('All local data cleared.');
     });
+
+    // 30-day Trash Bin UI
+    const renderTrash = () => {
+      const el = $('trashList');
+      if (!el) return;
+      if (!C.state.trash.length) {
+        el.innerHTML = '<p class="muted">Trash bin is empty.</p>';
+        return;
+      }
+      el.innerHTML = C.state.trash.map((tr) => {
+        const daysLeft = Math.max(1, 30 - Math.floor((Date.now() - (tr.deletedAtMs || Date.now())) / 86400000));
+        return `<div class="trash-row">
+          <div><strong>${C.esc(tr.label)}</strong><small class="muted block">${C.esc(tr.store)} · ${daysLeft} day(s) left before permanent wipe</small></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-secondary btn-sm" data-trash-restore="${C.esc(tr.id)}">Restore</button>
+            <button type="button" class="btn-danger btn-sm" data-trash-del="${C.esc(tr.id)}">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    };
+    $('trashList')?.addEventListener('click', async (e) => {
+      const rs = e.target.closest('[data-trash-restore]');
+      const dl = e.target.closest('[data-trash-del]');
+      if (rs) {
+        await C.restoreFromTrash(rs.dataset.trashRestore);
+        renderTrash();
+        C.toast('Item restored from Trash Bin.');
+      }
+      if (dl && confirm('Permanently delete this item?')) {
+        await C.deleteTrashItem(dl.dataset.trashDel);
+        renderTrash();
+        C.toast('Permanently deleted.');
+      }
+    });
+    $('emptyTrashBtn')?.addEventListener('click', async () => {
+      if (!C.state.trash.length || !confirm('Permanently empty all items in Trash Bin?')) return;
+      await C.emptyTrash();
+      renderTrash();
+      C.toast('Trash Bin emptied.');
+    });
+    renderTrash();
+
+    // Honest Biometric Unlock Toggle (native Capacitor Android/iOS only)
+    const syncBio = async () => {
+      const st = $('biometricStatus');
+      const btn = $('biometricToggleBtn');
+      if (!st || !btn) return;
+      const avail = await window.EA_NATIVE?.biometricAvailable?.();
+      const on = localStorage.getItem('koshly_biometric_enabled') === '1';
+      if (!avail) {
+        st.textContent = 'Unavailable here — biometric unlock activates inside the native Android/iOS app.';
+        btn.disabled = true;
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = on ? '<i class="bi bi-fingerprint"></i> Disable Biometric Unlock' : '<i class="bi bi-fingerprint"></i> Enable Biometric Unlock';
+        st.textContent = on ? 'Enabled — Fingerprint / Face ID required on launch.' : 'Hardware biometrics detected and ready.';
+      }
+    };
+    $('biometricToggleBtn')?.addEventListener('click', async () => {
+      const on = localStorage.getItem('koshly_biometric_enabled') === '1';
+      if (on) {
+        localStorage.removeItem('koshly_biometric_enabled');
+        C.toast('Biometric unlock disabled.');
+      } else {
+        const res = await window.EA_NATIVE.authenticateBiometric('Confirm biometrics to enable lock');
+        if (res.ok) {
+          localStorage.setItem('koshly_biometric_enabled', '1');
+          C.toast('Biometric unlock enabled.');
+        } else {
+          C.toast(res.message || 'Biometric setup cancelled.');
+        }
+      }
+      syncBio();
+    });
+    syncBio();
 
     window.EA_FEATURES?.mountCloudSync();
     window.EA_V10?.mountFestivalPicker();
@@ -1161,6 +1287,7 @@ window.EA_PAGES = (() => {
         const res = await fetch(`/api/fx?base=${encodeURIComponent(base)}&refresh=${force ? '1' : '0'}`);
         const data = await res.json();
         if (data.live && data.rates) {
+          C.setFxCache(base, data.rates);
           const sample = ['USD', 'EUR', 'GBP', 'INR'].filter((c) => c !== base && data.rates[c]).slice(0, 2)
             .map((c) => `1 ${base} = ${Number(data.rates[c]).toFixed(base === 'INR' ? 4 : 2)} ${c}`).join(' · ');
           el.textContent = `${sample} (Live · ${data.source})`;

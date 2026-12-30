@@ -73,6 +73,8 @@
       <label>Set / Change Passcode<input id="appPasscode" type="password" placeholder="Min 4 characters" autocomplete="new-password"></label>
       <button class="btn-primary full" id="setPasscode" type="button">Enable Passcode Lock</button>
       <button class="btn-secondary full hidden" id="removePasscode" type="button">Remove Passcode</button>
+      <button class="btn-secondary full" id="biometricToggleBtn" type="button"><i class="bi bi-fingerprint"></i> Biometric Unlock (App)</button>
+      <small id="biometricStatus" class="muted">Available on native Android/iOS builds.</small>
       <button class="btn-secondary full" id="loadDemo" type="button"><i class="bi bi-rocket-takeoff"></i> Load Sample Data</button>
     </div>
   </article>
@@ -141,6 +143,17 @@
     <div id="lockerList" class="stack"></div>
     <button type="button" class="btn-secondary btn-sm" id="lockerLockBtn" style="margin-top:12px;"><i class="bi bi-lock-fill"></i> Lock Now</button>
   </div>
+</section>
+
+<section class="panel" style="margin-top:16px;">
+  <div class="panel-head">
+    <div>
+      <h2><i class="bi bi-arrow-counterclockwise"></i> Trash Bin (30-Day Recovery)</h2>
+      <p class="muted">Deleted transactions, goals, portfolio holdings, and family entries stay recoverable here for 30 days before auto-deletion.</p>
+    </div>
+    <button type="button" class="btn-danger btn-sm" id="emptyTrashBtn">Empty Trash</button>
+  </div>
+  <div id="trashList" class="stack"><p class="muted">Trash bin is empty.</p></div>
 </section>
 {% endblock %}
 {% block scripts %}<script>window.EA.settings();</script>{% endblock %}

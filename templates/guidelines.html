@@ -143,6 +143,11 @@
   </article>
 </section>
 
+<div id="guidelinesEmpty" class="panel" style="display:none;margin-top:16px;text-align:center;padding:28px;">
+  <h3 style="margin:0 0 6px;">No matching country guidelines</h3>
+  <p class="muted" style="margin:0;">Try clearing the search box or switching to <strong>All Regions (10)</strong>.</p>
+</div>
+
 <section class="panel" style="margin-top:16px;">
   <div class="panel-head">
     <div>
@@ -181,11 +186,16 @@
 
   function apply() {
     const q = (search.value || '').trim().toLowerCase();
+    let shown = 0;
     cards.forEach(c => {
       const matchRegion = active === 'ALL' || c.dataset.region === active;
       const matchText = !q || c.textContent.toLowerCase().includes(q);
-      c.style.display = (matchRegion && matchText) ? '' : 'none';
+      const vis = matchRegion && matchText;
+      c.style.display = vis ? '' : 'none';
+      if (vis) shown++;
     });
+    const empty = document.getElementById('guidelinesEmpty');
+    if (empty) empty.style.display = shown === 0 ? 'block' : 'none';
   }
 
   chips.forEach(ch => ch.addEventListener('click', () => {

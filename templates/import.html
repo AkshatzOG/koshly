@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
-{% block title %}Import Hub — Koshly V10{% endblock %}
+{% block title %}Import Hub — Koshly V12{% endblock %}
 {% block crumb %}Import Hub{% endblock %}
 {% block content %}
 <section class="page-heading">
   <div>
     <p class="eyebrow"><span class="dot"></span>CONNECT &amp; IMPORT DATA</p>
     <h1>Bring your data without typing.</h1>
-    <p class="muted">Import bank/UPI/broker CSV, TSV, or JSON statements — or paste messy SMS &amp; WhatsApp expense lines — 100% locally in your browser.</p>
+    <p class="muted">Import bank/UPI/broker CSV, TSV, JSON, password-protected bank PDFs (HDFC/ICICI/SBI/Axis), or paste messy SMS alerts.</p>
   </div>
-  <span class="tag tag-accent"><i class="bi bi-shield-check"></i> Files parsed locally in browser</span>
+  <span class="tag tag-accent"><i class="bi bi-shield-check"></i> Zero files saved to disk</span>
 </section>
 
 <section class="two-column">
@@ -31,16 +31,30 @@
   </article>
 
   <article class="panel">
-    <div class="panel-head"><div><h2>2. Quick Paste: SMS / Bank Alert / Note</h2><p class="muted">Paste one or more messy lines — amounts, dates, merchants, and categories auto-extract.</p></div></div>
-    <div class="expense-form">
-      <textarea id="smsInput" rows="5" placeholder="Debited Rs. 450.00 at SWIGGY via UPI on 2026-12-27&#10;Credited INR 85,000 salary 2026-12-01&#10;Paid 1200 petrol card"></textarea>
+    <div class="panel-head"><div><h2>2. Bank Statement PDF (Password-Protected)</h2><p class="muted">HDFC, ICICI, SBI, Axis, Kotak &amp; standard text PDFs — decrypted in memory only, never saved to disk.</p></div></div>
+    <form id="pdfImportForm" class="expense-form">
+      <label>Statement PDF (.pdf, max 10 MB)<input id="pdfFileInput" type="file" accept=".pdf,application/pdf" required></label>
+      <label>PDF Password (optional — e.g. DOB / Customer ID)<input id="pdfPassword" type="password" placeholder="Leave blank if unlocked" autocomplete="off"></label>
       <div class="form-actions">
-        <button type="button" class="btn-primary" id="parseSmsBtn"><i class="bi bi-magic"></i> Parse Lines</button>
-        <button type="button" class="btn-accent hidden" id="commitSmsBtn"><i class="bi bi-check2-all"></i> Save Parsed Rows</button>
+        <button type="submit" class="btn-primary" id="parsePdfBtn"><i class="bi bi-file-earmark-pdf-fill"></i> Parse PDF</button>
+        <button type="button" class="btn-accent hidden" id="commitPdfBtn"><i class="bi bi-check2-all"></i> Save PDF Rows</button>
       </div>
-      <div id="smsPreview"></div>
-    </div>
+      <div id="pdfStatus" class="muted small"></div>
+      <div id="pdfPreview"></div>
+    </form>
   </article>
+</section>
+
+<section class="panel" style="margin-bottom:16px;">
+  <div class="panel-head"><div><h2>3. Quick Paste: SMS / Bank Alert / Note</h2><p class="muted">Paste one or more messy lines — amounts, dates, merchants, and categories auto-extract locally in your browser.</p></div></div>
+  <div class="expense-form">
+    <textarea id="smsInput" rows="4" placeholder="Debited Rs. 450.00 at SWIGGY via UPI on 2026-12-27&#10;Credited INR 85,000 salary 2026-12-01&#10;Paid 1200 petrol card"></textarea>
+    <div class="form-actions">
+      <button type="button" class="btn-primary" id="parseSmsBtn"><i class="bi bi-magic"></i> Parse Lines</button>
+      <button type="button" class="btn-accent hidden" id="commitSmsBtn"><i class="bi bi-check2-all"></i> Save Parsed Rows</button>
+    </div>
+    <div id="smsPreview"></div>
+  </div>
 </section>
 
 <section class="panel hidden" id="mapperPanel" style="margin-bottom:16px;">

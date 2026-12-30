@@ -45,7 +45,7 @@ app = Flask(
 )
 app.config.update(
     SECRET_KEY=_load_or_create_secret_key(),
-    MAX_CONTENT_LENGTH=6 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=10 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=os.environ.get('FLASK_SECURE_COOKIES') == '1',
@@ -238,6 +238,38 @@ def api_categorize():
         custom_rules=data.get('customRules'),
     )
     return jsonify(result)
+
+
+@app.post('/api/import/pdf')
+def api_import_pdf():
+    """Parse an uploaded (optionally password-protected) bank PDF in memory."""
+    f = request.files.get('file')
+    if not f or not f.filename:
+        return jsonify({'error': 'Select a PDF bank statement to upload.'}), 400
+    if not f.filename.lower().endswith('.pdf'):
+        return jsonify({'error': 'Only .pdf files are accepted.'}), 400
+    pdf_bytes = f.read(10 * 1024 * 1024 + 1)
+    if len(pdf_bytes) > 10 * 1024 * 1024:
+        return jsonify({'error': 'PDF exceeds the 10 MB limit.'}), 400
+
+    password = str(request.form.get('password', '') or '')
+    from analyzer import categorize_with_confidence, infer_merchant
+    import pdf_statement
+
+    try:
+        parsed = pdf_statement.parse_pdf_bytes(
+            pdf_bytes,
+            password=password,
+            categorize_fn=categorize_with_confidence,
+            merchant_fn=infer_merchant,
+        )
+        return jsonify(parsed)
+    except PermissionError as exc:
+        return jsonify({'error': str(exc), 'needs_password': True}), 401
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except RuntimeError as exc:
+        return jsonify({'error': str(exc)}), 503
 
 
 # ---------------------------------------------------------------------
