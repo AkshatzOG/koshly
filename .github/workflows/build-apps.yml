@@ -43,7 +43,7 @@ jobs:
             desktop_app.py
 
       - name: Upload Windows EXE artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Koshly-windows-x64
           path: dist/Koshly-windows-x64.exe
@@ -81,7 +81,7 @@ jobs:
           hdiutil create -volname "Koshly" -srcfolder dmg_root -ov -format UDZO Koshly-macos.dmg
 
       - name: Upload macOS DMG artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Koshly-macos-dmg
           path: Koshly-macos.dmg
@@ -111,7 +111,7 @@ jobs:
           tar -czf Koshly-linux-x64.tar.gz -C dist Koshly-linux-x64
 
       - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Koshly-linux-x64
           path: Koshly-linux-x64.tar.gz
@@ -141,7 +141,7 @@ jobs:
           python build_mobile.py
 
       - name: Upload offline bundle (for iOS / Tauri)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Koshly-offline-bundle
           path: mobile_dist
@@ -188,7 +188,7 @@ jobs:
           fi
 
       - name: Upload Android APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Koshly-android-apk
           path: Koshly-android-*.apk
