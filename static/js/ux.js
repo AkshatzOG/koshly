@@ -44,6 +44,13 @@ window.EA_UX = (() => {
       sec.classList.toggle('ws-group-empty', visible === 0);
       if (visible > 0 && clean !== 'all') sec.classList.remove('is-collapsed');
     });
+
+    const heroBadge = document.getElementById('heroWorkspaceBadge');
+    if (heroBadge) {
+      const labels = { all: 'All Mode', personal: 'Personal Mode', family: 'Family Mode', business: 'Business Mode' };
+      const icons = { all: 'bi-grid-3x3-gap', personal: 'bi-person-fill', family: 'bi-people-fill', business: 'bi-briefcase-fill' };
+      heroBadge.innerHTML = `<i class="bi ${icons[clean]}"></i> ${labels[clean]}`;
+    }
   }
 
   function setWorkspace(mode) {

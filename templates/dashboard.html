@@ -2,15 +2,48 @@
 {% block title %}Dashboard — Koshly V12{% endblock %}
 {% block crumb %}Dashboard{% endblock %}
 {% block content %}
-<section class="page-heading">
-  <div>
-    <p class="eyebrow"><span class="dot"></span>V12 • COMMAND CENTER</p>
+<section class="hero-banner">
+  <div class="hero-copy">
+    <div class="hero-badges">
+      <span class="eyebrow"><span class="dot"></span>V12 • COMMAND CENTER</span>
+      <span class="tag tag-accent" id="heroWorkspaceBadge"><i class="bi bi-grid-3x3-gap"></i> All Mode</span>
+      <span class="tag"><i class="bi bi-cpu"></i> <span id="engineBadge">Local Zero-Network</span></span>
+    </div>
     <h1>Your money, clarified.</h1>
-    <p class="muted">Track spending, grow net worth, protect backups, and sharpen money instincts.</p>
+    <p class="hero-sub">Track spending, forecast cashflow 90 days ahead, split family bills, import bank PDFs, and master wealth skills — all encrypted on your device.</p>
+    <div class="hero-actions">
+      <a class="btn-accent btn-sm" href="/transactions?add=1"><i class="bi bi-plus-lg"></i> Log Expense / Income</a>
+      <button type="button" class="btn-hero-ghost btn-sm" onclick="window.EA_TOUR?.start(true)"><i class="bi bi-compass"></i> Feature Tour</button>
+      <a class="btn-hero-ghost btn-sm" href="/arcade"><i class="bi bi-controller"></i> Play Arcade</a>
+    </div>
   </div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span class="tag tag-accent"><i class="bi bi-cpu"></i> <span id="engineBadge">Local Zero-Network</span></span>
-    <a class="btn-secondary btn-sm" href="/arcade"><i class="bi bi-controller"></i> Play Finance Arcade</a>
+  <div class="hero-art-wrap" aria-hidden="true">
+    <svg class="hero-art" viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="heroCurveGrad" x1="0" y1="0" x2="260" y2="140" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="heroGlassGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+        </linearGradient>
+      </defs>
+      <circle cx="220" cy="40" r="68" fill="var(--accent)" fill-opacity="0.14"/>
+      <circle cx="52" cy="142" r="46" fill="#38BDF8" fill-opacity="0.10"/>
+      <rect x="18" y="22" width="186" height="118" rx="18" fill="url(#heroGlassGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+      <rect x="34" y="38" width="54" height="8" rx="4" fill="rgba(255,255,255,0.45)"/>
+      <rect x="34" y="52" width="90" height="14" rx="5" fill="rgba(255,255,255,0.9)"/>
+      <path d="M30 118 C64 114, 78 88, 108 94 C138 100, 152 64, 190 56 L190 128 L30 128 Z" fill="url(#heroCurveGrad)"/>
+      <path d="M30 118 C64 114, 78 88, 108 94 C138 100, 152 64, 190 56" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="108" cy="94" r="4.5" fill="var(--accent)"/>
+      <circle cx="190" cy="56" r="5.5" fill="#FFFFFF" stroke="var(--accent)" stroke-width="3"/>
+      <rect x="150" y="96" width="114" height="62" rx="14" fill="rgba(5,28,18,0.86)" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.2"/>
+      <circle cx="176" cy="127" r="14" fill="var(--accent)" fill-opacity="0.18"/>
+      <path d="M176 119 L183 122 V127 C183 132 179.8 135.4 176 137 C172.2 135.4 169 132 169 127 V122 L176 119 Z" fill="var(--accent)"/>
+      <rect x="198" y="116" width="48" height="7" rx="3.5" fill="rgba(255,255,255,0.88)"/>
+      <rect x="198" y="129" width="34" height="6" rx="3" fill="var(--accent)"/>
+    </svg>
   </div>
 </section>
 
