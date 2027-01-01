@@ -1,7 +1,61 @@
 /* =========================================================================
-   KOSHLY V12 — Persistent Sidebar Scroll, Collapsible Groups, Mobile Nav,
-   and Plain-English Finance Glossary Tooltips (`[data-tip]`).
+   KOSHLY V12 — Workspace Mode Switcher (All / Personal / Family / Business),
+   Persistent Sidebar Scroll, Collapsible Groups, Mobile Nav, and Glossary.
    ========================================================================= */
+window.EA_UX = (() => {
+  const WS_KEY = 'koshly_workspace_mode';
+  const WS_MAP = {
+    all: null, // show everything
+    personal: new Set(['/', '/transactions', '/budgets', '/goals', '/portfolio', '/analytics', '/forecast', '/insights', '/lab', '/pulse', '/news', '/arcade', '/shield', '/notifications', '/assistant', '/settings']),
+    family: new Set(['/', '/family', '/budgets', '/goals', '/transactions', '/import', '/shield', '/notifications', '/news', '/assistant', '/settings']),
+    business: new Set(['/', '/transactions', '/import', '/analytics', '/forecast', '/insights', '/notifications', '/assistant', '/settings']),
+  };
+
+  function getWorkspace() {
+    try {
+      const m = localStorage.getItem(WS_KEY) || 'all';
+      return Object.prototype.hasOwnProperty.call(WS_MAP, m) ? m : 'all';
+    } catch {
+      return 'all';
+    }
+  }
+
+  function applyWorkspace(mode) {
+    const clean = Object.prototype.hasOwnProperty.call(WS_MAP, mode) ? mode : 'all';
+    const allow = WS_MAP[clean];
+    document.documentElement.dataset.workspace = clean;
+
+    document.querySelectorAll('.ws-pill').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.ws === clean);
+    });
+
+    document.querySelectorAll('.sidebar-scroll .nav-link').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      const norm = href.replace(/\.html($|\?)/, '$1').replace(/\/index$/, '/');
+      const key = norm === 'index' ? '/' : norm;
+      const isCurrent = link.classList.contains('active');
+      const show = !allow || isCurrent || allow.has(key);
+      link.classList.toggle('ws-hidden', !show);
+    });
+
+    // Hide empty sidebar groups (except ones containing the active page)
+    document.querySelectorAll('[data-nav-group]').forEach((sec) => {
+      const visible = sec.querySelectorAll('.nav-link:not(.ws-hidden)').length;
+      sec.classList.toggle('ws-group-empty', visible === 0);
+      if (visible > 0 && clean !== 'all') sec.classList.remove('is-collapsed');
+    });
+  }
+
+  function setWorkspace(mode) {
+    const clean = Object.prototype.hasOwnProperty.call(WS_MAP, mode) ? mode : 'all';
+    try { localStorage.setItem(WS_KEY, clean); } catch {}
+    applyWorkspace(clean);
+    window.dispatchEvent(new CustomEvent('ea:workspacechange', { detail: { mode: clean } }));
+  }
+
+  return { getWorkspace, setWorkspace, applyWorkspace };
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   const GROUP_KEY = 'koshly_nav_collapsed_v1';
   const SCROLL_KEY = 'koshly_sidebar_scroll_v1';
@@ -29,7 +83,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 2. PERSIST SIDEBAR SCROLL POSITION ACROSS PAGE NAVIGATION!
+  // 1B. Workspace Mode Switcher (All / Personal / Family / Business)
+  document.querySelectorAll('.ws-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.EA_UX.setWorkspace(btn.dataset.ws);
+      window.EA_CORE?.toast?.(`Workspace: ${btn.textContent} mode`);
+    });
+  });
+  window.EA_UX.applyWorkspace(window.EA_UX.getWorkspace());
+
+  // 2. Persist sidebar scroll position across page navigation
   if (scroller) {
     try {
       const savedTop = Number(sessionStorage.getItem(SCROLL_KEY));

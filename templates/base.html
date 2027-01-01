@@ -29,6 +29,14 @@
       </a>
 
       <div class="sidebar-scroll">
+        <!-- Workspace Mode Switcher: All / Personal / Family / Business -->
+        <div class="ws-switcher" role="tablist" aria-label="Workspace mode">
+          <button type="button" class="ws-pill active" data-ws="all" title="Show all 22 pages">All</button>
+          <button type="button" class="ws-pill" data-ws="personal" title="Personal finance mode">Personal</button>
+          <button type="button" class="ws-pill" data-ws="family" title="Family &amp; splits mode">Family</button>
+          <button type="button" class="ws-pill" data-ws="business" title="Business cashflow mode">Business</button>
+        </div>
+
         <!-- Group 1: Core daily banking -->
         <div class="nav-section" data-nav-group="core">
           <button type="button" class="nav-group-toggle"><span data-i18n="grp_core">Core</span><i class="bi bi-chevron-down"></i></button>
@@ -112,6 +120,7 @@
             <button class="icon-btn" id="notifBellBtn" type="button" aria-label="Notifications" title="Notifications"><i class="bi bi-bell"></i></button>
             <span class="bell-count hidden" id="bellCount">0</span>
           </div>
+          <button class="icon-btn" id="tourBtn" type="button" aria-label="Feature walkthrough tour" title="Interactive Feature Tour"><i class="bi bi-compass"></i></button>
           <button class="icon-btn" id="lifeHoursToggle" type="button" aria-label="Life-Hours mode" title="Toggle ₹ ↔ Work Hours"><i class="bi bi-hourglass-split"></i></button>
           <button class="icon-btn" id="privacyToggle" type="button" aria-label="Privacy mask" title="Hide balances"><i class="bi bi-eye"></i></button>
           <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark theme" title="Toggle Forest / Obsidian"><i class="bi bi-moon-stars"></i></button>
@@ -127,7 +136,7 @@
             <div class="footer-brand-row">
               <span class="footer-mark"><i class="bi bi-asterisk"></i></span>
               <strong>Koshly V12</strong>
-              <span class="tag tag-accent">MIT</span>
+              <span class="tag tag-accent">All Rights Reserved</span>
             </div>
             <p class="muted">Local-first, zero-knowledge encrypted personal money OS. Analytics, family splits, live FX/news, and financial learning without trackers or ads.</p>
             <p class="footer-note"><i class="bi bi-info-circle"></i> Informational &amp; educational tool only — not licensed financial, tax, or investment advice.</p>
@@ -153,11 +162,11 @@
             <a href="/arcade">Finance Arcade</a>
             <a href="/settings">Vault &amp; Settings</a>
             <a href="https://github.com/AkshatzOG/koshly" target="_blank" rel="noopener noreferrer"><i class="bi bi-github"></i> GitHub Repo</a>
-            <a href="https://github.com/AkshatzOG/koshly/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT License</a>
+            <a href="https://github.com/AkshatzOG/koshly/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">License &amp; IP Notice</a>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>&copy; 2026 Koshly · Open-source under MIT License</span>
+          <span>&copy; 2026–2027 Koshly (AkshatzOG) · All Rights Reserved</span>
           <div class="footer-bottom-links">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
@@ -199,6 +208,7 @@
   <script src="{{ url_for('static', filename='js/v10.js') }}"></script>
   <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
   <script src="{{ url_for('static', filename='js/ux.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/tour.js') }}"></script>
   <script src="{{ url_for('static', filename='js/pages.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

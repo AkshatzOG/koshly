@@ -8,7 +8,7 @@
 Expense intelligence · 90-day weather radar · Family splits &amp; UPI QR · Live global FX &amp; news · Finance Arcade · Multi-language UI · Agentic assistant.
 
 [![Version](https://img.shields.io/badge/release-v12.1-B4F105?style=flat-square&labelColor=051C12)](https://github.com/AkshatzOG/koshly/releases/tag/v12.1)
-[![License: MIT](https://img.shields.io/badge/license-MIT-10B981?style=flat-square&labelColor=051C12)](LICENSE.md)
+[![License: Proprietary](https://img.shields.io/badge/license-All%20Rights%20Reserved-EF4444?style=flat-square&labelColor=051C12)](LICENSE.md)
 [![Python](https://img.shields.io/badge/python-3.10+-38BDF8?style=flat-square&labelColor=051C12)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/flask-3.x-E2E8F0?style=flat-square&labelColor=051C12)](https://flask.palletsprojects.com/)
 [![Encryption](https://img.shields.io/badge/vault-AES--256--GCM-F59E0B?style=flat-square&labelColor=051C12)](SECURITY.md)
@@ -127,6 +127,7 @@ Most personal finance apps ask you to hand over bank logins, tolerate ads, or tr
 - **Zero-Knowledge Encryption:** Optional cloud sync encrypts your entire workspace locally with **PBKDF2-SHA256 (210,000 rounds) → AES-256-GCM**. The backend strictly rejects plaintext uploads (`HTTP 400`).
 - **Global & Multilingual:** 8 languages (`en`, `hi`, `es`, `fr`, `de`, `pt`, `ja`, `ar` with automatic RTL), 12 currencies with **honest live FX** (`open.er-api.com`, zero fake fallback rates), and 4 palettes × 2 modes (**Light & Dark = 8 themes**).
 - **Open-World Intelligence:** Pure-stdlib multi-signal categorizer handles global/multilingual brands, Hinglish, typos, unseen brand suffixes, `customRules` auto-learning, IQR anomaly detection, and fuzzy near-duplicate matching at **~14k–17k rows/sec**.
+- **Workspace Modes (`All` · `Personal` · `Family` · `Business`) &amp; Guided Tour:** Focus your sidebar on what fits your life with one click, plus a 7-step interactive **Feature Tour** (compass icon in the topbar) so first-time users never miss a feature.
 - **Built-In Trust & Compliance:** Dedicated Privacy Policy, Terms of Service, Security Trust Center, and searchable Country Guidelines covering 10 major jurisdictions.
 
 ---
@@ -318,8 +319,15 @@ All earlier Git commits from the initial prototype through **V5.3** are preserve
 
 ---
 
-## 🤝 Contributing & License
+## ⚖️ Intellectual Property, Anti-Cloning &amp; License Notice
 
-Pull requests, bug reports, localization fixes, and security advisories are welcome at [github.com/AkshatzOG/koshly](https://github.com/AkshatzOG/koshly).
+> **Copyright © 2026–2027 Ash (AkshatzOG). All Rights Reserved.**  
+> **Koshly is proprietary software.** Viewing this repository does **not** grant an MIT or open-source license.
 
-Licensed under the **MIT License** — see [LICENSE.md](LICENSE.md).
+Strictly **prohibited** without prior written permission (see full terms in [LICENSE.md](LICENSE.md)):
+- **No copying, cloning, or redistribution** of Koshly's source code, exclusive features, UI/UX, or brand assets.
+- **No reverse engineering (`REA`)**, decompiling, disassembling, or extracting internal logic from compiled installers (`.exe`, `.apk`, `.dmg`, `.tar.gz`).
+- **No automated/AI agentic scraping or feature cloning** to build derivative or competing apps.
+- **Patent &amp; Trademark Notice:** Certain features and workflows may be protected by copyright, trademark, trade secrets, and/or pending or future patent applications.
+
+To request licensing, collaborations, or bug reports, contact the maintainer via [github.com/AkshatzOG/koshly](https://github.com/AkshatzOG/koshly).

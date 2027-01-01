@@ -76,8 +76,17 @@ def main():
                 assert resp and resp.status == 200, f'Expected 200 for {route}, got {resp.status if resp else None}'
                 page.wait_for_timeout(150)
 
-            # 2. Verify global footer & IndexedDB v8 label on dashboard
+            # 2. Verify first-time walkthrough tour appears, switches mode, and closes cleanly
             page.goto(base + '/', wait_until='networkidle')
+            page.wait_for_timeout(800)
+            assert page.locator('#koshlyTourOverlay').is_visible(), 'First-time Tour did not auto-launch'
+            page.click('[data-tour-mode="business"]')
+            page.wait_for_timeout(150)
+            assert page.evaluate('document.documentElement.dataset.workspace') == 'business', 'Business mode failed'
+            page.click('[data-tour-mode="all"]')
+            page.click('#tourCloseBtn')
+            page.wait_for_timeout(150)
+
             body_text = page.inner_text('body')
             assert 'Privacy Policy' in body_text, 'Footer missing Privacy Policy'
             assert 'Country Guidelines' in body_text, 'Footer missing Country Guidelines'

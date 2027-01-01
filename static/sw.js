@@ -1,4 +1,4 @@
-const CACHE = 'koshly-v12.2-shell';
+const CACHE = 'koshly-v12.3-shell';
 const ASSETS = [
   '/',
   '/transactions',
@@ -38,6 +38,7 @@ const ASSETS = [
   '/static/js/v10.js',
   '/static/js/notifications.js',
   '/static/js/ux.js',
+  '/static/js/tour.js',
   '/static/js/pages.js',
   '/static/libs/apexcharts/apexcharts.css',
   '/static/libs/apexcharts/apexcharts.min.js',

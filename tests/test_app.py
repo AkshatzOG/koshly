@@ -347,8 +347,12 @@ Closing Balance 96,250.50
         self.assertIn(bad_magic.status_code, (400, 503))
 
     def test_offline_assets_includes_native_bridge(self):
-        with self.client.get('/static/js/native-bridge.js') as resp:
-            self.assertEqual(resp.status_code, 200)
+        for asset in ('/static/js/native-bridge.js', '/static/js/tour.js'):
+            with self.client.get(asset) as resp:
+                self.assertEqual(resp.status_code, 200, asset)
+        home = self.client.get('/').get_data(as_text=True)
+        self.assertIn('All Rights Reserved', home)
+        self.assertIn('data-ws="business"', home)
 
 
 if __name__ == '__main__':
