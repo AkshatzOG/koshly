@@ -1,4 +1,4 @@
-const CACHE = 'koshly-v12.4-shell';
+const CACHE = 'koshly-v12.5-shell';
 const ASSETS = [
   '/',
   '/transactions',
